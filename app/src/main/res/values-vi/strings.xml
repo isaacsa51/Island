@@ -391,4 +391,15 @@
     <string name="island_blur_check_os">Android 12 trở lên</string>
     <string name="island_blur_check_power">Đã tắt Trình tiết kiệm pin</string>
     <string name="island_blur_check_window">Đã bật làm mờ cửa sổ hệ thống</string>
+    <string name="island_section_statusbar">Statusbar</string>
+    <string name="island_hide_live_updates_title">Xóa các bản cập nhật trực tiếp khi island đang hiển thị</string>
+    <string name="island_hide_icons_title">Ẩn các biểu tượng trên thanh trạng thái khi có Dynamic Island</string>
+    <string name="island_hide_icon_system">Biểu tượng hệ thống</string>
+    <string name="island_hide_icon_notifications">Biểu tượng thông báo</string>
+    <string name="island_hide_icon_clock">Đồng hồ </string>
+    <string name="island_dynamic_hide_status_bar_title">Ẩn các mục trên thanh trạng thái khi được mở rộng</string>
+    <string name="island_suppress_system_heads_up_title">Ẩn biểu ngữ thông báo hệ thống</string>
+    <string name="duo_action_long_press_title">Nhấn giữ</string>
+    <string name="duo_action_none">None</string>
+    <string name="bridge_import_title">Import from Essentials</string>
 </resources>

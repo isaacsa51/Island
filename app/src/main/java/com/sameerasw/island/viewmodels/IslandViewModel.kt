@@ -121,6 +121,9 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandShowStarlink = mutableStateOf(false)
     val isIslandShowDevices = mutableStateOf(true)
     val isIslandBriefEnabled = mutableStateOf(false)
+    val isIslandSuppressSystemHeadsUp = mutableStateOf(false)
+    val isIslandHideLiveUpdates = mutableStateOf(false)
+    val isIslandDynamicHideStatusBar = mutableStateOf(false)
     val isIslandBriefShowAlarm = mutableStateOf(true)
     val islandBriefEventCount = mutableIntStateOf(1)
     val islandExpandedPadding = mutableFloatStateOf(16f)
@@ -235,6 +238,9 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun reload() {
+        isIslandSuppressSystemHeadsUp.value = settings.isIslandSuppressSystemHeadsUpEnabled()
+        isIslandHideLiveUpdates.value = settings.isIslandHideLiveUpdatesEnabled()
+        isIslandDynamicHideStatusBar.value = settings.getBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, false)
         isDuoBatteryChargingColorEnabled.value = settings.isDuoBatteryChargingColorEnabled()
         duoBatteryChargingColor.value = settings.getDuoBatteryChargingColor()
         isDuoBatteryPowerSaveColorEnabled.value = settings.isDuoBatteryPowerSaveColorEnabled()
@@ -767,6 +773,21 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandExpandedScale(value: Float) {
         islandExpandedScale.floatValue = value
         settings.setIslandExpandedScale(value)
+    }
+
+    fun setIslandSuppressSystemHeadsUp(enabled: Boolean) {
+        isIslandSuppressSystemHeadsUp.value = enabled
+        settings.setIslandSuppressSystemHeadsUpEnabled(enabled)
+    }
+
+    fun setIslandHideLiveUpdates(enabled: Boolean) {
+        isIslandHideLiveUpdates.value = enabled
+        settings.setIslandHideLiveUpdatesEnabled(enabled)
+    }
+
+    fun setIslandDynamicHideStatusBar(enabled: Boolean) {
+        isIslandDynamicHideStatusBar.value = enabled
+        settings.putBoolean(IslandSettings.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, enabled)
     }
 
     fun setIslandDismissOnOutside(enabled: Boolean) {

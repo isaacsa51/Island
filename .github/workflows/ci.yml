@@ -54,13 +54,15 @@ jobs:
           path: Island
           fetch-depth: 0
 
-      - name: Checkout Essentials for island-sdk
+      - name: Checkout Essentials for island-sdk and island-bridge
         uses: actions/checkout@v4
         with:
           repository: sameerasw/essentials
           ref: develop
           path: essentials
-          sparse-checkout: island-sdk
+          sparse-checkout: |
+            island-sdk
+            island-bridge
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4

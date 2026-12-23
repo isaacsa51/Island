@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.sameerasw.island.BuildConfig
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.BridgeState
+import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.data.config.ConfigError
 import com.sameerasw.island.tiles.IslandTileService
 import com.sameerasw.island.ui.core.cards.IconToggleItem
@@ -57,6 +60,8 @@ fun AppSettingsContent(viewModel: IslandViewModel, onOpenPermissions: () -> Unit
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     var pendingImport by remember { mutableStateOf<String?>(null) }
+    val bridge by EssentialsBridge.status.collectAsState()
+    val approval = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { EssentialsBridge.connect() }
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(CONFIG_MIME)) { uri ->
         if (uri != null) {
@@ -112,6 +117,37 @@ fun AppSettingsContent(viewModel: IslandViewModel, onOpenPermissions: () -> Unit
             showToggle = false,
             onClick = onOpenAbout,
         )
+    }
+
+    if (bridge.state != BridgeState.UNAVAILABLE) {
+        SettingsGroup {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_link_24,
+                title = stringResource(R.string.bridge_essentials_title),
+                description = stringResource(
+                    if (bridge.state == BridgeState.CONNECTED) R.string.island_devices_connected else R.string.island_devices_disconnected,
+                ),
+                showToggle = false,
+                onClick = {
+                    if (bridge.state == BridgeState.NOT_APPROVED) {
+                        EssentialsBridge.approvalIntent()?.let { runCatching { approval.launch(it) } }
+                    }
+                },
+            )
+            if (bridge.state == BridgeState.CONNECTED) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_download_24,
+                    title = stringResource(R.string.bridge_import_title),
+                    showToggle = false,
+                    onClick = {
+                        scope.launch {
+                            val json = withContext(Dispatchers.IO) { EssentialsBridge.exportConfig() }
+                            if (json == null) toast(context, R.string.settings_config_import_failed) else pendingImport = json
+                        }
+                    },
+                )
+            }
+        }
     }
 
     pendingImport?.let { json ->

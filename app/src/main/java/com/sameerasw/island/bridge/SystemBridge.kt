@@ -4,11 +4,15 @@ import com.sameerasw.island.utils.BluetoothBatteryUtils.BluetoothDeviceBattery
 
 data class ActiveMode(val name: String?, val type: Int, val iconRes: Int?)
 
-data class HotspotUsage(val clients: Int?, val bytes: Long)
+data class HotspotUsage(val clients: Int?, val bytes: Long?)
 
 interface SystemBridge {
     val connected: Boolean
+    val longPressLabel: String?
 
+    fun supports(feature: String): Boolean
+    fun openMediaOutput(): Boolean
+    fun runLongPressAction()
     fun hideStatusBar(flags: Set<String>)
     fun suppressHeadsUp(suppressed: Boolean)
     fun setBrightness(value: Float): Boolean
@@ -31,7 +35,11 @@ interface SystemBridge {
 
 object NoBridge : SystemBridge {
     override val connected = false
+    override val longPressLabel: String? = null
 
+    override fun supports(feature: String) = false
+    override fun openMediaOutput() = false
+    override fun runLongPressAction() = Unit
     override fun hideStatusBar(flags: Set<String>) = Unit
     override fun suppressHeadsUp(suppressed: Boolean) = Unit
     override fun setBrightness(value: Float) = false

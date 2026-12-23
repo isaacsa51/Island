@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Handler
@@ -15,6 +16,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.utils.BubbleWindowDetector
 import com.sameerasw.island.utils.VolumePanelDetector
 import java.util.concurrent.atomic.AtomicBoolean
@@ -34,6 +37,13 @@ class IslandAccessibilityService : AccessibilityService() {
 
     @Volatile
     private var lastUnlockAt = 0L
+
+    private val settings by lazy { IslandSettings(this) }
+    private var dismissed = false
+    private var settingsRegistered = false
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == IslandSettings.KEY_ISLAND_ENABLED || key == IslandSettings.KEY_ISLAND_DISMISSIBLE) reportState()
+    }
 
     private var receiverRegistered = false
     private val screenReceiver = object : BroadcastReceiver() {
@@ -56,8 +66,18 @@ class IslandAccessibilityService : AccessibilityService() {
         coordinator?.restart() ?: run {
             coordinator = IslandCoordinator(this).apply {
                 onVisibilityChanged = LiveUpdateSnoozer::onIslandVisibility
+                onDismissedChanged = {
+                    dismissed = it
+                    reportState()
+                }
             }
         }
+        if (!settingsRegistered) {
+            settings.registerOnSharedPreferenceChangeListener(settingsListener)
+            settingsRegistered = true
+        }
+        reportState()
+        EssentialsBridge.connect()
         if (!receiverRegistered) {
             registerReceiver(
                 screenReceiver,
@@ -93,14 +113,38 @@ class IslandAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         if (instance === this) instance = null
         if (receiverRegistered) unregisterReceiver(screenReceiver)
+        settings.unregisterOnSharedPreferenceChangeListener(settingsListener)
         windowHandler.removeCallbacksAndMessages(null)
         windowThread.quitSafely()
         uiHandler.removeCallbacksAndMessages(null)
         coordinator?.onDestroy()
         LiveUpdateSnoozer.release()
         coordinator = null
+        EssentialsBridge.reportState(running = false, dismissible = false, dismissed = false)
         super.onDestroy()
     }
+
+    fun openBrief() {
+        coordinator?.openBriefIfEnabled()
+    }
+
+    fun openHub() {
+        coordinator?.openHub()
+    }
+
+    fun showDismissed() {
+        coordinator?.showDismissed()
+    }
+
+    fun onBridgeChanged() {
+        coordinator?.updateState()
+    }
+
+    private fun reportState() = EssentialsBridge.reportState(
+        running = settings.isIslandEnabled(),
+        dismissible = settings.isIslandDismissibleEnabled(),
+        dismissed = dismissed,
+    )
 
     private fun resolveActivePackage() {
         if (!resolvingPackage.compareAndSet(false, true)) return

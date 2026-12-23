@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.features.display
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -17,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +30,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.BridgeState
+import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
@@ -51,6 +57,8 @@ fun IslandInteractionsSettingsUI(
     var dismissDirection by remember { mutableStateOf(previewSettings.getIslandDismissDirection()) }
     var pendingPermission by remember { mutableStateOf<PendingPermission?>(null) }
     var showSlideModeSheet by remember { mutableStateOf(false) }
+    val bridge by EssentialsBridge.status.collectAsState()
+    val longPressSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
     pendingPermission?.let { pending ->
         PermissionsBottomSheet(
@@ -162,6 +170,24 @@ fun IslandInteractionsSettingsUI(
             spacing = 2.dp,
             cornerRadius = 24.dp,
         ) {
+            if (bridge.state == BridgeState.CONNECTED) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_front_hand_24,
+                    title = stringResource(R.string.duo_action_long_press_title),
+                    description = if (viewModel.isIslandBriefEnabled.value) {
+                        stringResource(R.string.island_brief_title)
+                    } else {
+                        bridge.longPressLabel ?: stringResource(R.string.duo_action_none)
+                    },
+                    showToggle = false,
+                    enabled = !viewModel.isIslandBriefEnabled.value,
+                    onClick = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        EssentialsBridge.longPressSettingsIntent()?.let { runCatching { longPressSettings.launch(it) } }
+                    },
+                )
+            }
+
             IconToggleItem(
                 iconRes = R.drawable.rounded_favorite_24,
                 title = stringResource(R.string.island_like_while_playing_title),
@@ -288,7 +314,7 @@ fun IslandInteractionsSettingsUI(
             onModeSelected = { mode ->
                 val permission = when (mode) {
                     "brightness" -> IslandPermission.WRITE_SETTINGS
-                    "sound_mode" -> IslandPermission.DO_NOT_DISTURB
+                    "sound_mode" -> IslandPermission.DO_NOT_DISTURB.takeIf { IslandBridgeContract.FEATURE_SOUND_MODE !in bridge.features }
                     else -> null
                 }
                 if (permission == null || viewModel.has(permission)) {

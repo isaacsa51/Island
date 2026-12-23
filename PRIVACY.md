@@ -2,7 +2,7 @@
 
 Last updated: 23 December 2026
 
-Island shows information from your phone around the camera. It has no accounts, ads, analytics or crash reporting. The developer does not receive any of your data, and Island does not share it with third parties.
+Island shows information from your phone around the camera. It has no accounts, ads, analytics or crash reporting. The developer does not receive any of your data, and Island does not share it with third parties. If you connect Island to the Essentials app, the two exchange some information on your phone, as described below.
 
 ## What Island uses, and why
 
@@ -18,6 +18,15 @@ All of this is processed on your phone.
 | Modify system settings (optional) | Changing the brightness when you slide on the island. |
 | Do Not Disturb access (optional) | Switching between sound, vibrate and silent. |
 | List of installed apps | App search, app icons and choosing apps in settings. |
+
+## Connecting to Essentials (optional)
+
+[Essentials](https://github.com/sameerasw/essentials) is a separate app by the same developer. Nothing is exchanged with it until you approve Island in Essentials. After that, on your phone only:
+
+- Island tells Essentials whether the island is on, can be dismissed or is dismissed, and which status bar icons or notification banners to hide. It also sends the brightness and sound mode you choose, and the name of an app when app search checks, unfreezes or bubbles it.
+- Essentials tells Island about Bluetooth device names, addresses and battery levels, the active mode, hotspot use, the VPN app, the charging limit, your long press action, and your island settings if you import them.
+
+Island does not send Essentials your notifications, calendar events or anything read through the accessibility service. You can disconnect Island at any time in the island settings in Essentials.
 
 ## Network use
 

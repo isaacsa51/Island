@@ -18,6 +18,8 @@
         tools:ignore="ProtectedPermissions" />
 
     <queries>
+        <package android:name="com.sameerasw.essentials" />
+        <package android:name="com.sameerasw.essentials.debug" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_DURATION_FEATURE_ID
@@ -77,6 +78,7 @@ fun IslandNavHost(viewModel: IslandViewModel = viewModel()) {
     LifecycleResumeEffect(viewModel) {
         viewModel.reload()
         viewModel.refreshPermissions()
+        EssentialsBridge.connect()
         onPauseOrDispose {}
     }
 

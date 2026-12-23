@@ -218,4 +218,15 @@
     <string name="island_blur_check_os">Android 12 tai uudempi</string>
     <string name="island_blur_check_power">Virransäästö pois päältä</string>
     <string name="island_blur_check_window">Järjestelmän ikkunasumennus päällä</string>
+    <string name="island_section_statusbar">Statusbar</string>
+    <string name="island_hide_live_updates_title">Remove live updates while island is visible</string>
+    <string name="island_hide_icons_title">Hide statusbar icons when island present</string>
+    <string name="island_hide_icon_system">System icons</string>
+    <string name="island_hide_icon_notifications">Notification icons</string>
+    <string name="island_hide_icon_clock">Clock</string>
+    <string name="island_dynamic_hide_status_bar_title">Hide statusbar items when expanded</string>
+    <string name="island_suppress_system_heads_up_title">Hide system notification banner</string>
+    <string name="duo_action_long_press_title">Long press</string>
+    <string name="duo_action_none">None</string>
+    <string name="bridge_import_title">Import from Essentials</string>
 </resources>

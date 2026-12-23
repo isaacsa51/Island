@@ -63,7 +63,7 @@ class HotspotPlugin : BaseIslandPlugin() {
             context.registerReceiver(receiver, IntentFilter(ACTION_AP_STATE))
         } catch (_: Exception) {
         }
-        setEnabled(SystemBridge.current.isHotspotEnabled())
+        readInitialState()
     }
 
     override fun onStop() {
@@ -79,8 +79,17 @@ class HotspotPlugin : BaseIslandPlugin() {
     }
 
     override fun refresh() {
+        readInitialState()
         syncPolling()
         render()
+    }
+
+    private fun readInitialState() {
+        val c = ctx ?: return
+        if (enabled || !SystemBridge.current.connected) return
+        c.scope.launch {
+            if (withContext(Dispatchers.IO) { SystemBridge.current.isHotspotEnabled() }) setEnabled(true)
+        }
     }
 
     private fun setEnabled(on: Boolean) {
@@ -108,8 +117,9 @@ class HotspotPlugin : BaseIslandPlugin() {
         while (true) {
             val usage = withContext(Dispatchers.IO) { SystemBridge.current.hotspotUsage() }
             if (ctx == null || !enabled) return
-            if (usage != null && baseline == null) baseline = usage.bytes
-            bytes = usage?.let { (it.bytes - (baseline ?: it.bytes)).coerceAtLeast(0L) }
+            val total = usage?.bytes
+            if (total != null && baseline == null) baseline = total
+            bytes = total?.let { (it - (baseline ?: it)).coerceAtLeast(0L) }
             clients = usage?.clients
             render()
             delay(POLL_MS)

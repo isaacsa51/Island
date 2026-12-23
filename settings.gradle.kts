@@ -21,3 +21,5 @@ rootProject.name = "Island"
 include(":app")
 include(":island-sdk")
 project(":island-sdk").projectDir = file("../essentials/island-sdk")
+include(":island-bridge")
+project(":island-bridge").projectDir = file("../essentials/island-bridge")

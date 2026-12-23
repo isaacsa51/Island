@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.IslandBackdropBlurSupport
 import com.sameerasw.island.ui.components.TranslatableText
@@ -1347,6 +1350,45 @@ fun IslandBehaviorSettingsUI(
                     viewModel.setIslandKeepInFullscreen(!checked)
                 },
             )
+        }
+
+        val bridge by EssentialsBridge.status.collectAsState()
+        IslandSettingsSection(R.string.island_section_statusbar) {
+            if (IslandBridgeContract.FEATURE_HEADS_UP in bridge.features) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_notifications_off_24,
+                    title = stringResource(R.string.island_suppress_system_heads_up_title),
+                    isChecked = viewModel.isIslandSuppressSystemHeadsUp.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandSuppressSystemHeadsUp(checked)
+                    },
+                )
+            }
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_notifications_off_24,
+                title = stringResource(R.string.island_hide_live_updates_title),
+                isChecked = viewModel.isIslandHideLiveUpdates.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandHideLiveUpdates(checked)
+                },
+            )
+
+            if (IslandBridgeContract.FEATURE_STATUS_BAR in bridge.features) {
+                IslandHideIconsToggle()
+
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_visibility_off_24,
+                    title = stringResource(R.string.island_dynamic_hide_status_bar_title),
+                    isChecked = viewModel.isIslandDynamicHideStatusBar.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandDynamicHideStatusBar(checked)
+                    },
+                )
+            }
         }
     }
 }

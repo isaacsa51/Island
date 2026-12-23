@@ -33,6 +33,9 @@ import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.ui.components.islandAccent
 import com.sameerasw.island.utils.BluetoothDeviceIcons
 import com.sameerasw.island.utils.BluetoothDeviceOrder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DevicesPlugin : BaseIslandPlugin() {
     override val id = "devices"
@@ -240,6 +243,20 @@ class DevicesPlugin : BaseIslandPlugin() {
         c.request(PluginRequest.Peek(ITEM_KEY, duration))
         c.mainHandler.removeCallbacks(clearEvent)
         c.mainHandler.postDelayed(clearEvent, duration + 500L)
+        if (connected && battery < 0) loadBattery(device.address)
+    }
+
+    private fun loadBattery(address: String) {
+        val c = ctx ?: return
+        if (!SystemBridge.current.connected) return
+        c.scope.launch {
+            val level = withContext(Dispatchers.IO) {
+                SystemBridge.current.bluetoothBatteries().firstOrNull { it.address == address }?.level
+            } ?: return@launch
+            val shown = event?.takeIf { it.address == address && it.connected && it.battery < 0 } ?: return@launch
+            event = DeviceEvent(address, true, shown.name, shown.iconRes, level)
+            render()
+        }
     }
 
     private fun batteryOf(device: BluetoothDevice): Int =

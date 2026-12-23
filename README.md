@@ -8,7 +8,7 @@ Island grew out of [Essentials](https://github.com/sameerasw/essentials). It wor
 
 ## Building
 
-Island uses `island-sdk` from the Essentials repository, so clone both side by side:
+Island uses `island-sdk` and `island-bridge` from the Essentials repository, so clone both side by side:
 
 ```bash
 git clone https://github.com/sameerasw/essentials.git

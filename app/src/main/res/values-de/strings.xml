@@ -395,4 +395,15 @@
     <string name="island_blur_check_os">Android 12 oder neuer</string>
     <string name="island_blur_check_power">Energiesparmodus aus</string>
     <string name="island_blur_check_window">Fensterunschärfe des Systems aktiviert</string>
+    <string name="island_section_statusbar">Statusleiste</string>
+    <string name="island_hide_live_updates_title">Live Updates verhindern</string>
+    <string name="island_hide_icons_title">Statusleistensymbole ausblenden bei aktiver Island </string>
+    <string name="island_hide_icon_system">System icons</string>
+    <string name="island_hide_icon_notifications">Benachtigungssymbole</string>
+    <string name="island_hide_icon_clock">Clock</string>
+    <string name="island_dynamic_hide_status_bar_title">Statusleistenelemente ausblenden bei erweiterter Island </string>
+    <string name="island_suppress_system_heads_up_title">System Benachrichtigen verhindern </string>
+    <string name="duo_action_long_press_title">Langes Drücken</string>
+    <string name="duo_action_none">None</string>
+    <string name="bridge_import_title">Import from Essentials</string>
 </resources>

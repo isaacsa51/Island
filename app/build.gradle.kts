@@ -134,6 +134,7 @@ android {
 
 dependencies {
     implementation(project(":island-sdk"))
+    implementation(project(":island-bridge"))
 
     implementation(libs.androidx.car.app)
     implementation(libs.androidx.core.ktx)

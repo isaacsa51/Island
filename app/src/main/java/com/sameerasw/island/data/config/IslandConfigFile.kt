@@ -3,6 +3,7 @@ package com.sameerasw.island.data.config
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -33,41 +34,13 @@ object IslandConfigFile {
         IslandSettings.KEY_ISLAND_PREVIEW_STAGE,
     )
 
-    // Settings Island uses that Essentials keeps outside the island_ prefix
-    private val sharedWithEssentials = setOf(
-        "app_haptics_enabled",
-        "app_haptics_mode",
-        "flashlight_fade_enabled",
-        IslandSettings.KEY_FREEZE_SELECTED_APPS,
-        IslandSettings.KEY_USE_SYSTEM_FONT,
-        IslandSettings.KEY_AIRSYNC_CONNECTION_ENABLED,
-        IslandSettings.KEY_SHOW_BLUETOOTH_DEVICES,
-        IslandSettings.KEY_BATTERY_SEPARATE_CHANNELS,
-        IslandSettings.KEY_BATTERY_SHOW_PERCENTAGE,
-        IslandSettings.KEY_BATTERY_WIDGET_MAX_DEVICES,
-        IslandSettings.KEY_MARQUEE_SPEED,
-        IslandSettings.KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED,
-        IslandSettings.KEY_DUO_BATTERY_CHARGING_COLOR,
-        IslandSettings.KEY_DUO_BATTERY_POWER_SAVE_COLOR_ENABLED,
-        IslandSettings.KEY_DUO_BATTERY_POWER_SAVE_COLOR,
-        IslandSettings.KEY_DUO_BATTERY_LOW_COLOR_ENABLED,
-        IslandSettings.KEY_DUO_BATTERY_LOW_COLOR,
-        IslandSettings.KEY_DUO_BATTERY_CRITICAL_COLOR_ENABLED,
-        IslandSettings.KEY_DUO_BATTERY_CRITICAL_COLOR,
-        IslandSettings.KEY_DUO_BATTERY_LOW_LEVEL,
-        IslandSettings.KEY_DUO_BATTERY_CRITICAL_LEVEL,
-        IslandSettings.KEY_STATUS_GLANCE_CALENDAR_TIMEFRAME,
-        IslandSettings.KEY_STATUS_GLANCE_CALENDAR_SELECTED_CALENDARS,
-        IslandSettings.KEY_STATUS_GLANCE_CALENDAR_SHOW_ALL_DAY,
-    )
-
     private val retired = setOf("island_statusbar_aware_width", "island_statusbar_aware_width_reset_v1")
 
     fun isPortable(key: String): Boolean = key !in deviceState
 
     fun acceptsFromEssentials(key: String): Boolean {
         val base = key.substringBefore('@')
-        return isPortable(base) && base !in retired && (base.startsWith("island_") || base in sharedWithEssentials)
+        return isPortable(base) && base !in retired && IslandBridgeContract.isIslandSetting(base)
     }
 
     fun write(values: Map<String, Any?>, versionName: String, versionCode: Int): String {
