@@ -11,16 +11,19 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -41,6 +44,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -59,17 +64,21 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.sameerasw.island.BuildConfig
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.ui.components.IslandFloatingToolbar
+import com.sameerasw.island.ui.components.PullTitleHeader
 import com.sameerasw.island.ui.components.SeasonalEffectsOverlay
 import com.sameerasw.island.ui.components.SplashLogoHandoff
 import com.sameerasw.island.ui.components.ToolbarItem
+import com.sameerasw.island.ui.components.rememberPullTitleHeaderState
 import com.sameerasw.island.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_DURATION_FEATURE_ID
@@ -313,6 +322,17 @@ fun IslandMainScreen(
                     entryProvider = entryProvider<IslandRoute> {
                         entry<IslandRoute.Home>(metadata = mapOf(ROUTE_METADATA_KEY to IslandRoute.Home)) {
                             UnderlayBlur(route = IslandRoute.Home, backStack = backStack, lastNavWasPop = navigation.lastNavWasPop) {
+                                val headerState = rememberPullTitleHeaderState()
+                                val scrollStates = tabs.map { tab -> key(tab) { rememberScrollState() } }
+                                // One header for every tab: it stays put while swiping and only follows the vertical scroll
+                                PullTitleHeader(
+                                    title = stringResource(R.string.app_name),
+                                    caption = "v${BuildConfig.VERSION_NAME}",
+                                    state = headerState,
+                                    modifier = Modifier
+                                        .padding(top = statusBarHeight)
+                                        .graphicsLayer { translationY = -pagerState.sharedScroll(scrollStates) },
+                                )
                                 HorizontalPager(
                                     state = pagerState,
                                     modifier = Modifier
@@ -330,7 +350,13 @@ fun IslandMainScreen(
                                     userScrollEnabled = appearance.swipeTabs && (isAtHome || paneLayout != null),
                                     key = { tabs[it].name },
                                 ) { page ->
-                                    ScrollingPage(contentPadding, motionBlurEnabled) {
+                                    ScrollingPage(
+                                        contentPadding = contentPadding,
+                                        motionBlurEnabled = motionBlurEnabled,
+                                        modifier = Modifier.nestedScroll(headerState.nestedScrollConnection),
+                                        scrollState = scrollStates[page],
+                                    ) {
+                                        Spacer(Modifier.height(headerState.height))
                                         when (tabs[page]) {
                                             IslandTab.PLUGINS -> IslandPluginsUI(viewModel, onOpenPage = { navigation.navigate(IslandRoute.Page(it)) })
                                             IslandTab.BEHAVIOR -> BehaviorTab(
@@ -377,6 +403,13 @@ fun IslandMainScreen(
     }
 }
 
+private fun PagerState.sharedScroll(scrollStates: List<ScrollState>): Float {
+    val position = (currentPage + currentPageOffsetFraction).coerceIn(0f, scrollStates.lastIndex.toFloat())
+    val page = position.toInt()
+    val next = (page + 1).coerceAtMost(scrollStates.lastIndex)
+    return lerp(scrollStates[page].value.toFloat(), scrollStates[next].value.toFloat(), position - page)
+}
+
 @Composable
 private fun TabHaptics(pagerState: PagerState) {
     val view = LocalView.current
@@ -406,7 +439,7 @@ private fun DetailPage(
 ) {
     UnderlayBlur(route = route, backStack = navigation.backStack, lastNavWasPop = navigation.lastNavWasPop) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
-            ScrollingPage(contentPadding, motionBlurEnabled, content)
+            ScrollingPage(contentPadding, motionBlurEnabled, content = content)
         }
     }
 }
@@ -415,11 +448,12 @@ private fun DetailPage(
 private fun ScrollingPage(
     contentPadding: PaddingValues,
     motionBlurEnabled: Boolean,
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val scrollState = rememberScrollState()
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .scrollMotionBlur(scrollState, enabled = motionBlurEnabled)
             .verticalScroll(scrollState)
