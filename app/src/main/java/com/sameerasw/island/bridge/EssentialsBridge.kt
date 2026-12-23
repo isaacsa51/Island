@@ -4,11 +4,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
+import android.view.SurfaceControl
 import com.sameerasw.island.bridge.api.IIslandBridge
 import com.sameerasw.island.bridge.api.IIslandClient
 import com.sameerasw.island.bridge.api.IslandBridgeContract
@@ -61,6 +63,9 @@ object EssentialsBridge : SystemBridge {
     @Volatile
     private var duoRunning: Boolean? = null
 
+    // Main thread only
+    private var onBackdrop: ((Boolean?) -> Unit)? = null
+
     private val chargeLimited = Cached(false) { it.isChargeLimited }
     private val batteries = Cached(emptyList<BluetoothDeviceBattery>()) { bridge -> bridge.bluetoothBatteries.map(::batteryOf) }
 
@@ -97,6 +102,18 @@ object EssentialsBridge : SystemBridge {
                     unbind()
                     lose(BridgeState.NOT_APPROVED)
                 }
+            }
+        }
+
+        override fun onBackdropChanged(backdrop: Int) {
+            mainHandler.post {
+                onBackdrop?.invoke(
+                    when (backdrop) {
+                        IslandBridgeContract.BACKDROP_LIGHT -> true
+                        IslandBridgeContract.BACKDROP_DARK -> false
+                        else -> null
+                    },
+                )
             }
         }
 
@@ -273,6 +290,17 @@ object EssentialsBridge : SystemBridge {
     override fun reportDuo(running: Boolean) {
         duoRunning = running
         send { it.reportDuo(running) }
+    }
+
+    override fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit) {
+        onBackdrop = onChanged
+        send { it.startBackdrop(displayId, layer, area) }
+    }
+
+    override fun stopWatchingBackdrop() {
+        if (onBackdrop == null) return
+        onBackdrop = null
+        send { it.stopBackdrop() }
     }
 
     override fun isChargeLimited(): Boolean = chargeLimited.get()

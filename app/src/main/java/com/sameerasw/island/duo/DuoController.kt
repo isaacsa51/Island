@@ -89,6 +89,11 @@ class DuoController(
         handler.post(apply)
     }
 
+    fun onBridgeChanged() {
+        view?.renewContrast()
+        update()
+    }
+
     fun restart() {
         remove(animate = false)
         update()
@@ -273,6 +278,9 @@ class DuoController(
         islandColor = matchedIslandColor()
         useMaterialYouColors = settings.isDuoUseMaterialYouEnabled()
         colorOf(settings.getDuoCustomColor())?.let { customColor = it }
+
+        isAdaptiveContrast = settings.isDuoAdaptiveContrastEnabled() &&
+            SystemBridge.current.supports(IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST)
 
         isScreenOff = screenOff
         isFullscreen = hidesInFullscreen()

@@ -247,6 +247,12 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     onColorSelected = { options.setText(IslandSettings.KEY_DUO_CUSTOM_COLOR, it) { hex -> setDuoCustomColor(hex) } },
                 )
             }
+            if (IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features) {
+                DuoToggle(
+                    options, IslandSettings.KEY_DUO_ADAPTIVE_CONTRAST, R.drawable.rounded_invert_colors_24, R.string.duo_adaptive_contrast_title,
+                    usesEssentials = true,
+                )
+            }
             DuoToggle(
                 options, IslandSettings.KEY_DUO_SHADOW, R.drawable.rounded_tonality_24, R.string.duo_shadow_title,
                 onSettingsClick = { sheet = DuoSheet.SHADOW },
@@ -481,6 +487,7 @@ private fun DuoToggle(
     titleRes: Int,
     default: Boolean = false,
     enabled: Boolean = true,
+    usesEssentials: Boolean = false,
     available: Boolean = true,
     onUnavailable: () -> Unit = {},
     onSettingsClick: (() -> Unit)? = null,
@@ -490,6 +497,7 @@ private fun DuoToggle(
         iconRes = iconRes,
         title = stringResource(titleRes),
         isChecked = available && options.flag(settingKey, default),
+        usesEssentials = usesEssentials,
         enabled = enabled,
         onCheckedChange = {
             HapticUtil.performVirtualKeyHaptic(view)

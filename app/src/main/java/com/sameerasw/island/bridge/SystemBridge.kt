@@ -1,5 +1,7 @@
 package com.sameerasw.island.bridge
 
+import android.graphics.Rect
+import android.view.SurfaceControl
 import com.sameerasw.island.utils.BluetoothBatteryUtils.BluetoothDeviceBattery
 
 data class ActiveMode(val name: String?, val type: Int, val iconRes: Int?)
@@ -18,6 +20,10 @@ interface SystemBridge {
     fun runLongPressAction()
     fun runDuoAction(gesture: String)
     fun reportDuo(running: Boolean)
+
+    // Reports true for a light screen behind the area, false for a dark one and null when it isn't known
+    fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit)
+    fun stopWatchingBackdrop()
     fun hideStatusBar(flags: Set<String>)
     fun suppressHeadsUp(suppressed: Boolean)
     fun setBrightness(value: Float): Boolean
@@ -48,6 +54,8 @@ object NoBridge : SystemBridge {
     override fun runLongPressAction() = Unit
     override fun runDuoAction(gesture: String) = Unit
     override fun reportDuo(running: Boolean) = Unit
+    override fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit) = Unit
+    override fun stopWatchingBackdrop() = Unit
     override fun hideStatusBar(flags: Set<String>) = Unit
     override fun suppressHeadsUp(suppressed: Boolean) = Unit
     override fun setBrightness(value: Float) = false

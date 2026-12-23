@@ -343,3 +343,4 @@ duo_tap_for_brief
 duo_time_text_scale
 duo_use_auto_detect
 duo_use_material_you
+duo_adaptive_contrast

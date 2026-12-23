@@ -97,7 +97,9 @@ class DuoOverlayView(context: Context) : View(context) {
     var islandOutlineColor: Int? = null
         set(value) {
             if (field != value) {
+                val previous = isDarkTheme
                 field = value
+                if (previous != isDarkTheme) applyTheme()
                 invalidate()
             }
         }
@@ -186,11 +188,33 @@ class DuoOverlayView(context: Context) : View(context) {
         }
 
     var isDarkTheme: Boolean = true
+        get() = if (hasOwnBackdrop()) field else backdropLight?.not() ?: field
         set(value) {
-            if (field == value) return
+            val previous = isDarkTheme
             field = value
-            applyTheme()
+            if (previous != isDarkTheme) applyTheme()
         }
+
+    private var backdropLight: Boolean? = null
+        set(value) {
+            val previous = isDarkTheme
+            field = value
+            if (previous != isDarkTheme) applyTheme()
+        }
+
+    private val contrast by lazy { DuoContrast(this, ::getBackdropArea) { backdropLight = it } }
+
+    var isAdaptiveContrast: Boolean
+        get() = contrast.enabled
+        set(value) {
+            contrast.enabled = value
+        }
+
+    fun renewContrast() = contrast.renew()
+
+    // The outline is behind the ring then, not the screen
+    private fun hasOwnBackdrop(): Boolean =
+        islandOutlineColor != null || (isOutlineEnabled && outlineThicknessPx > 0f && outlineOpacity > 0f)
 
     private fun applyTheme() {
         mediaAppIcon?.let {
@@ -1667,6 +1691,17 @@ class DuoOverlayView(context: Context) : View(context) {
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
         }
+    }
+
+    private fun getBackdropArea(out: Rect): Boolean {
+        if (hasOwnBackdrop() || isScreenOff || shouldHideOverlay() || (cameraCenterX <= 0 && cameraCenterY <= 0)) return false
+        val radius = (cameraRadiusPx + 14f * density) * ringRadiusScale + arcThicknessPx / 2f
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        val x = location[0] + cameraCenterX
+        val y = location[1] + cameraCenterY
+        out.set((x - radius).toInt(), (y - radius).toInt(), (x + radius).toInt(), (y + radius).toInt())
+        return true
     }
 
     override fun onDraw(canvas: Canvas) {

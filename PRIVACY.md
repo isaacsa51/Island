@@ -23,8 +23,8 @@ All of this is processed on your phone.
 
 [Essentials](https://github.com/sameerasw/essentials) is a separate app by the same developer. Nothing is exchanged with it until you approve Island in Essentials. After that, on your phone only:
 
-- Island tells Essentials whether the island is on, can be dismissed or is dismissed, and which status bar icons or notification banners to hide. It also sends the brightness and sound mode you choose, and the name of an app when app search checks, unfreezes or bubbles it.
-- Essentials tells Island about Bluetooth device names, addresses and battery levels, the active mode, hotspot use, the VPN app, the charging limit, your long press action, and your island settings if you import them.
+- Island tells Essentials whether the island is on, can be dismissed or is dismissed, and which status bar icons or notification banners to hide. It also sends the brightness and sound mode you choose, and the name of an app when app search checks, unfreezes or bubbles it. With Duo, it sends whether Duo is on, which gesture you made, and where the ring is if adaptive contrast is on.
+- Essentials tells Island about Bluetooth device names, addresses and battery levels, the active mode, hotspot use, the VPN app, the charging limit, your long press and Duo actions, and your island settings if you import them. With adaptive contrast on, Essentials measures how bright the screen behind the ring is, and tells Island only whether it is light or dark.
 
 Island does not send Essentials your notifications, calendar events or anything read through the accessibility service. You can disconnect Island at any time in the island settings in Essentials.
 
