@@ -525,4 +525,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">ランチャーでは時計を非表示</string>
     <string name="keep_in_full_screen_title">全画面で維持する</string>
+    <string name="duo_action_tap_title">タップ</string>
+    <string name="duo_action_double_tap_title">ダブルタップ</string>
+    <string name="duo_action_swipe_down_title">下にスワイプ</string>
 </resources>

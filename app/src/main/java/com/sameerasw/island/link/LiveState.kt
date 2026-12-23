@@ -15,6 +15,7 @@ internal object LiveState {
     private const val BRIDGE_STATE = "bridge_state"
     private const val BRIDGE_FEATURES = "bridge_features"
     private const val BRIDGE_LONG_PRESS = "bridge_long_press"
+    private const val BRIDGE_DUO_ACTIONS = "bridge_duo_actions"
     private const val PRESENCE = "presence"
     private const val OPTIONS = "options"
     private const val OPTION_KEYS = "keys"
@@ -27,6 +28,7 @@ internal object LiveState {
         putString(BRIDGE_STATE, bridge.state.name)
         putStringArrayList(BRIDGE_FEATURES, ArrayList(bridge.features))
         putString(BRIDGE_LONG_PRESS, bridge.longPressLabel)
+        bridge.duoActions?.let { labels -> putBundle(BRIDGE_DUO_ACTIONS, Bundle().apply { labels.forEach { (gesture, label) -> putString(gesture, label) } }) }
         putBundle(PRESENCE, Bundle().apply { IslandItemsState.presence.value.forEach { (key, value) -> putString(key, value.name) } })
         putBundle(
             OPTIONS,
@@ -52,6 +54,9 @@ internal object LiveState {
                 state = BridgeState.entries.firstOrNull { it.name == state.getString(BRIDGE_STATE) } ?: BridgeState.UNAVAILABLE,
                 features = state.getStringArrayList(BRIDGE_FEATURES).orEmpty().toSet(),
                 longPressLabel = state.getString(BRIDGE_LONG_PRESS),
+                duoActions = state.getBundle(BRIDGE_DUO_ACTIONS)?.let { labels ->
+                    labels.keySet().mapNotNull { gesture -> labels.getString(gesture)?.let { gesture to it } }.toMap()
+                },
             ),
         )
         val presence = state.getBundle(PRESENCE) ?: Bundle.EMPTY

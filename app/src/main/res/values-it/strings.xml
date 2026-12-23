@@ -359,4 +359,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Mantieni in modalità schermo intero</string>
+    <string name="duo_action_tap_title">Premi</string>
+    <string name="duo_action_double_tap_title">Doppia pressione</string>
+    <string name="duo_action_swipe_down_title">Trascina in basso</string>
 </resources>

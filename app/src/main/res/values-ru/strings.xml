@@ -489,4 +489,7 @@
     <string name="duo_title">Дуо</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Держать в полном экране</string>
+    <string name="duo_action_tap_title">Касание </string>
+    <string name="duo_action_double_tap_title">Двойное касание </string>
+    <string name="duo_action_swipe_down_title">Свайп вниз</string>
 </resources>

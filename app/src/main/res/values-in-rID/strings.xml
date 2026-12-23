@@ -432,4 +432,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Tetap tampilkan di layar penuh</string>
+    <string name="duo_action_tap_title">Tekan</string>
+    <string name="duo_action_double_tap_title">Tekan dua kali</string>
+    <string name="duo_action_swipe_down_title">Geser ke bawah</string>
 </resources>

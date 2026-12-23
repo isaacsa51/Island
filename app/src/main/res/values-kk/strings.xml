@@ -654,4 +654,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Толық экранда сақтаңыз</string>
+    <string name="duo_action_tap_title">түртіңіз</string>
+    <string name="duo_action_double_tap_title">Екі рет түртіңіз</string>
+    <string name="duo_action_swipe_down_title">Төмен сырғытыңыз</string>
 </resources>

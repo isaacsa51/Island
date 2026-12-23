@@ -642,4 +642,7 @@
     <string name="duo_title">ثنائي</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">الإبقاء في وضع ملء الشاشة</string>
+    <string name="duo_action_tap_title">نقر</string>
+    <string name="duo_action_double_tap_title">نقرة مزدوجة</string>
+    <string name="duo_action_swipe_down_title">اسحب للأسفل</string>
 </resources>

@@ -495,4 +495,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Giữ ở chế độ toàn màn hình</string>
+    <string name="duo_action_tap_title">Chạm một lần</string>
+    <string name="duo_action_double_tap_title">Chạm hai lần</string>
+    <string name="duo_action_swipe_down_title">Vuốt xuống dưới</string>
 </resources>

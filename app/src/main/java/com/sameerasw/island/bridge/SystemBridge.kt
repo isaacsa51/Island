@@ -10,9 +10,14 @@ interface SystemBridge {
     val connected: Boolean
     val longPressLabel: String?
 
+    // Labels of the actions Essentials runs for Duo, by gesture
+    val duoActions: Map<String, String>
+
     fun supports(feature: String): Boolean
     fun openMediaOutput(): Boolean
     fun runLongPressAction()
+    fun runDuoAction(gesture: String)
+    fun reportDuo(running: Boolean)
     fun hideStatusBar(flags: Set<String>)
     fun suppressHeadsUp(suppressed: Boolean)
     fun setBrightness(value: Float): Boolean
@@ -36,10 +41,13 @@ interface SystemBridge {
 object NoBridge : SystemBridge {
     override val connected = false
     override val longPressLabel: String? = null
+    override val duoActions: Map<String, String> = emptyMap()
 
     override fun supports(feature: String) = false
     override fun openMediaOutput() = false
     override fun runLongPressAction() = Unit
+    override fun runDuoAction(gesture: String) = Unit
+    override fun reportDuo(running: Boolean) = Unit
     override fun hideStatusBar(flags: Set<String>) = Unit
     override fun suppressHeadsUp(suppressed: Boolean) = Unit
     override fun setBrightness(value: Float) = false

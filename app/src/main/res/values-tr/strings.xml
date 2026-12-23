@@ -475,4 +475,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Launcher\'da zamanı gizle</string>
     <string name="keep_in_full_screen_title">Tam ekranda görünsün</string>
+    <string name="duo_action_tap_title">Dokun</string>
+    <string name="duo_action_double_tap_title">Çift dokunma</string>
+    <string name="duo_action_swipe_down_title">Aşağı kaydırma</string>
 </resources>

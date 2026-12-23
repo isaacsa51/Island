@@ -2,6 +2,8 @@ package com.sameerasw.island.duo
 
 import android.content.Context
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import com.sameerasw.island.data.IslandSettings
@@ -21,12 +23,20 @@ internal class DuoSlideSettings(private val settings: IslandSettings) : SlideSet
     override val showsVolumePanel = false
 }
 
-// The actions are the island's own, this only draws them on the ring
+// What each gesture does right now, or null for nothing
+internal interface DuoTaps {
+    fun tap(): (() -> Unit)?
+    fun doubleTap(): (() -> Unit)?
+    fun longPress(): (() -> Unit)?
+    fun swipeDown(): (() -> Unit)?
+}
+
+// Slides are the island's own, this only draws them on the ring
 internal class DuoGestures(
     private val context: Context,
-    private val actions: CompactGestures,
+    private val slides: CompactGestures,
     private val view: DuoOverlayView,
-    private val onTap: () -> (() -> Unit)?,
+    private val taps: DuoTaps,
 ) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -34,6 +44,7 @@ internal class DuoGestures(
     private val volumeStep = 18f * density
     private val soundModeReach = 38f * density
     private val trackReach = 65f * density
+    private val pullReach = 24f * density
 
     var placement: DuoPlacement? = null
     var touchRadius = 0f
@@ -49,6 +60,33 @@ internal class DuoGestures(
     private var sliding = false
     private var armed = false
     private var committed = false
+    private var held = false
+    private var pulled = false
+    private var secondTap = false
+    private var waitingForSecondTap = false
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var pendingTap: (() -> Unit)? = null
+    private val runPendingTap = Runnable {
+        val action = pendingTap
+        pendingTap = null
+        waitingForSecondTap = false
+        action?.let(::perform)
+    }
+    private val hold = Runnable {
+        taps.longPress()?.let {
+            held = true
+            IslandHaptics.longPress(context)
+            it()
+        }
+    }
+
+    fun release() = handler.removeCallbacksAndMessages(null)
+
+    private fun perform(action: () -> Unit) {
+        IslandHaptics.tap(context)
+        action()
+    }
 
     fun onTouch(event: MotionEvent): Boolean {
         val center = placement ?: return false
@@ -58,7 +96,7 @@ internal class DuoGestures(
             MotionEvent.ACTION_DOWN -> {
                 active = hypot(x - center.centerX, y - center.centerY) <= touchRadius
                 if (!active) return false
-                mode = actions.slideMode
+                mode = slides.slideMode
                 downX = x
                 downY = y
                 lastStepX = x
@@ -66,28 +104,70 @@ internal class DuoGestures(
                 sliding = false
                 armed = false
                 committed = false
+                held = false
+                pulled = false
+                secondTap = waitingForSecondTap
+                waitingForSecondTap = false
+                handler.removeCallbacks(runPendingTap)
+                if (taps.longPress() != null) handler.postDelayed(hold, HOLD_MS)
                 view.triggerTapAnimation()
             }
-            MotionEvent.ACTION_MOVE -> if (active) slide(x, y)
+            MotionEvent.ACTION_MOVE -> if (active && !held) {
+                if (hypot(x - downX, y - downY) > slop) handler.removeCallbacks(hold)
+                if (!pull(x, y)) slide(x, y)
+            }
             MotionEvent.ACTION_UP -> if (active) {
+                handler.removeCallbacks(hold)
                 view.releaseTrackRotation()
+                view.releasePullDown()
                 val still = hypot(x - downX, y - downY) < slop && SystemClock.uptimeMillis() - downAt < TAP_MS
                 when {
                     mode == SlideMode.Track && armed -> {
                         IslandHaptics.commit(context)
-                        actions.slideCommit(x - downX)
+                        slides.slideCommit(x - downX)
                     }
-                    !sliding && still -> onTap()?.let {
-                        IslandHaptics.tap(context)
-                        it()
-                    }
+                    !sliding && !held && !pulled && still -> tapped()
                 }
                 active = false
             }
             MotionEvent.ACTION_CANCEL -> {
+                handler.removeCallbacks(hold)
                 view.releaseTrackRotation()
+                view.releasePullDown()
                 active = false
             }
+        }
+        return true
+    }
+
+    private fun tapped() {
+        val double = taps.doubleTap()
+        if (double != null && secondTap) {
+            IslandHaptics.commit(context)
+            double()
+            return
+        }
+        val single = taps.tap()
+        if (double == null) {
+            single?.let(::perform)
+            return
+        }
+        // Waits, as this could still become a double tap
+        waitingForSecondTap = true
+        pendingTap = single
+        handler.postDelayed(runPendingTap, DOUBLE_TAP_MS)
+    }
+
+    private fun pull(x: Float, y: Float): Boolean {
+        val dy = y - downY
+        if (sliding || (!pulled && dy <= abs(x - downX) * 1.1f)) return false
+        val action = taps.swipeDown() ?: return false
+        val offset = (dy * 0.4f).coerceIn(0f, 25f * density)
+        view.setPullDownOffset(offset, 1f + (offset / (65f * density)).coerceAtMost(0.22f))
+        if (!pulled && dy >= pullReach) {
+            pulled = true
+            IslandHaptics.commit(context)
+            action()
         }
         return true
     }
@@ -98,13 +178,13 @@ internal class DuoGestures(
         if (!sliding) {
             if (abs(dx) <= slop || abs(dx) <= abs(y - downY) * 1.1f) return
             sliding = true
-            actions.slideBegin()
-            lastPercent = actions.levelPercent()
+            slides.slideBegin()
+            lastPercent = slides.levelPercent()
         }
         when (mode) {
             SlideMode.Volume -> {
                 if (abs(x - lastStepX) >= volumeStep) {
-                    actions.slideStep(forward = x > lastStepX)
+                    slides.slideStep(forward = x > lastStepX)
                     lastStepX = x
                     IslandHaptics.sliderStep(context)
                 }
@@ -114,7 +194,7 @@ internal class DuoGestures(
                 )
             }
             SlideMode.Brightness -> {
-                val percent = actions.slideTo(dx, context.resources.displayMetrics.widthPixels * 0.6f)
+                val percent = slides.slideTo(dx, context.resources.displayMetrics.widthPixels * 0.6f)
                 if (percent / 5 != lastPercent / 5) IslandHaptics.sliderStep(context)
                 lastPercent = percent
                 view.setInteractiveBrightness(percent, 100)
@@ -123,7 +203,7 @@ internal class DuoGestures(
                 if (!committed && abs(dx) >= soundModeReach) {
                     committed = true
                     IslandHaptics.commit(context)
-                    actions.slideCommit(dx)
+                    slides.slideCommit(dx)
                 }
                 view.setInteractiveSoundMode(audio.ringerMode)
             }
@@ -131,7 +211,7 @@ internal class DuoGestures(
                 val radius = ((placement?.cameraRadius ?: 0f) + 14f * density) * ringRadius
                 val turn = dx / radius.coerceAtLeast(1f) * DEGREES_PER_RADIAN
                 // Follows the finger, or the other way around when mirrored
-                view.setInteractiveTrackRotation(if (actions.trackForward(dx) == dx > 0f) -turn else turn)
+                view.setInteractiveTrackRotation(if (slides.trackForward(dx) == dx > 0f) -turn else turn)
                 val past = abs(dx) >= trackReach
                 if (past && !armed) IslandHaptics.thresholdReached(context)
                 armed = past
@@ -142,6 +222,8 @@ internal class DuoGestures(
 
     private companion object {
         const val TAP_MS = 350L
+        const val DOUBLE_TAP_MS = 260L
+        const val HOLD_MS = 450L
         const val DEGREES_PER_RADIAN = 57.29578f
     }
 }

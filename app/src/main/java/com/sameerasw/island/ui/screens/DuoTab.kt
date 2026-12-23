@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -90,6 +92,13 @@ private class DuoOptions(val settings: IslandSettings) {
     }
 }
 
+private val DUO_GESTURE_ROWS = listOf(
+    Triple(IslandBridgeContract.DUO_TAP, R.string.duo_action_tap_title, R.drawable.rounded_pan_tool_alt_24),
+    Triple(IslandBridgeContract.DUO_DOUBLE_TAP, R.string.duo_action_double_tap_title, R.drawable.rounded_touch_app_24),
+    Triple(IslandBridgeContract.DUO_LONG_PRESS, R.string.duo_action_long_press_title, R.drawable.rounded_front_hand_24),
+    Triple(IslandBridgeContract.DUO_SWIPE_DOWN, R.string.duo_action_swipe_down_title, R.drawable.rounded_south_24),
+)
+
 private enum class DuoSheet { BATTERY, BATTERY_PERCENTAGE, NETWORK, TIME, MEDIA_APPS, SHADOW, SLIDE }
 
 @Composable
@@ -108,6 +117,8 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
     val view = LocalView.current
     val settings = options.settings
     val bridge by EssentialsBridge.status.collectAsState()
+    // Essentials only answers apps that ask for a result
+    val actionSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     var sheet by remember { mutableStateOf<DuoSheet?>(null) }
     var pendingPermission by remember { mutableStateOf<PendingPermission?>(null) }
 
@@ -261,6 +272,24 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
         val slideMode = options.text(IslandSettings.KEY_DUO_SLIDE_MODE) { getDuoSlideMode() }
         val slideTrack = options.flag(IslandSettings.KEY_DUO_SLIDE_TRACK)
         IslandSettingsSection(R.string.duo_section_actions) {
+            val tapTaken = combined && options.flag(IslandSettings.KEY_DUO_TAP_FOR_BRIEF) && viewModel.isIslandBriefEnabled.value
+            bridge.duoActions?.let { labels ->
+                DUO_GESTURE_ROWS.forEach { (gesture, titleRes, iconRes) ->
+                    val brief = tapTaken && gesture == IslandBridgeContract.DUO_TAP
+                    IconToggleItem(
+                        iconRes = iconRes,
+                        title = stringResource(titleRes),
+                        description = if (brief) stringResource(R.string.island_brief_title) else labels[gesture] ?: stringResource(R.string.duo_action_none),
+                        usesEssentials = true,
+                        enabled = !brief,
+                        showToggle = false,
+                        onClick = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            EssentialsBridge.duoSettingsIntent(gesture)?.let { runCatching { actionSettings.launch(it) } }
+                        },
+                    )
+                }
+            }
             IconToggleItem(
                 iconRes = R.drawable.rounded_compare_arrows_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_title),

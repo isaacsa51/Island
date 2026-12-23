@@ -28,6 +28,8 @@ data class BridgeStatus(
     val state: BridgeState = BridgeState.UNAVAILABLE,
     val features: Set<String> = emptySet(),
     val longPressLabel: String? = null,
+    // Null when Essentials is too old for Duo actions
+    val duoActions: Map<String, String>? = null,
 )
 
 object EssentialsBridge : SystemBridge {
@@ -55,6 +57,9 @@ object EssentialsBridge : SystemBridge {
 
     @Volatile
     private var report: IslandReport? = null
+
+    @Volatile
+    private var duoRunning: Boolean? = null
 
     private val chargeLimited = Cached(false) { it.isChargeLimited }
     private val batteries = Cached(emptyList<BluetoothDeviceBattery>()) { bridge -> bridge.bluetoothBatteries.map(::batteryOf) }
@@ -139,6 +144,9 @@ object EssentialsBridge : SystemBridge {
 
     fun longPressSettingsIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_LONG_PRESS_SETTINGS)
 
+    fun duoSettingsIntent(gesture: String): Intent? =
+        hostIntent(IslandBridgeContract.ACTION_DUO_SETTINGS)?.putExtra(IslandBridgeContract.EXTRA_GESTURE, gesture)
+
     fun exportConfig(): String? = if (AppProcess.isSettingsApp) IslandLink.exportEssentials() else call(null) { it.exportIslandConfig() }
 
     fun reportState(running: Boolean, dismissible: Boolean, dismissed: Boolean) {
@@ -187,6 +195,9 @@ object EssentialsBridge : SystemBridge {
         }
         send { it.hideStatusBar(hiddenFlags.toList()) }
         send { it.suppressHeadsUp(headsUpSuppressed) }
+        // Duo hasn't reported yet while the accessibility service starts
+        val duo = duoRunning ?: false.takeIf { !AccessibilityAccess.isGranted(app) }
+        if (duo != null) send { it.reportDuo(duo) }
     }
 
     private fun publish(status: Bundle) {
@@ -194,6 +205,9 @@ object EssentialsBridge : SystemBridge {
             state = BridgeState.CONNECTED,
             features = status.getStringArrayList(IslandBridgeContract.STATUS_FEATURES).orEmpty().toSet(),
             longPressLabel = status.getString(IslandBridgeContract.STATUS_LONG_PRESS_LABEL),
+            duoActions = status.getBundle(IslandBridgeContract.STATUS_DUO_ACTIONS)?.let { labels ->
+                labels.keySet().mapNotNull { gesture -> labels.getString(gesture)?.let { gesture to it } }.toMap()
+            },
         )
         IslandAccessibilityService.instance?.onBridgeChanged()
     }
@@ -224,6 +238,8 @@ object EssentialsBridge : SystemBridge {
 
     override val longPressLabel: String? get() = _status.value.longPressLabel
 
+    override val duoActions: Map<String, String> get() = _status.value.duoActions.orEmpty()
+
     override fun supports(feature: String): Boolean = connected && feature in _status.value.features
 
     override fun hideStatusBar(flags: Set<String>) {
@@ -251,6 +267,13 @@ object EssentialsBridge : SystemBridge {
     }
 
     override fun runLongPressAction() = send { it.runLongPressAction() }
+
+    override fun runDuoAction(gesture: String) = send { it.runDuoAction(gesture) }
+
+    override fun reportDuo(running: Boolean) {
+        duoRunning = running
+        send { it.reportDuo(running) }
+    }
 
     override fun isChargeLimited(): Boolean = chargeLimited.get()
 

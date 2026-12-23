@@ -416,4 +416,7 @@
     <string name="duo_title">Duo</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
     <string name="keep_in_full_screen_title">Manter em tela cheia</string>
+    <string name="duo_action_tap_title">Tocar</string>
+    <string name="duo_action_double_tap_title">toque duplo</string>
+    <string name="duo_action_swipe_down_title">deslizar para baixl</string>
 </resources>

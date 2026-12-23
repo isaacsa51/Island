@@ -16,6 +16,8 @@ import android.view.Display
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import com.sameerasw.island.bridge.SystemBridge
+import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.gestures.CompactGestureController
 import com.sameerasw.island.service.SharedOverlayWindow
@@ -51,6 +53,7 @@ class DuoController(
     private var onLauncher = false
 
     private val apply = Runnable(::applyState)
+    private var reported: Boolean? = null
     private var lastRotation = -1
     private var lastProfile: String? = null
 
@@ -95,6 +98,7 @@ class DuoController(
         settings.unregisterOnSharedPreferenceChangeListener(this)
         handler.removeCallbacksAndMessages(null)
         remove(animate = false)
+        SystemBridge.current.reportDuo(false)
     }
 
     fun setIslandVisible(visible: Boolean) = onMain {
@@ -192,7 +196,12 @@ class DuoController(
     private fun colorOf(hex: String): Int? = runCatching { Color.parseColor(hex) }.getOrNull()
 
     private fun applyState() {
-        if (!settings.isDuoEnabled()) {
+        val enabled = settings.isDuoEnabled()
+        if (enabled != reported) {
+            reported = enabled
+            SystemBridge.current.reportDuo(enabled)
+        }
+        if (!enabled) {
             remove(animate = true)
             return
         }
@@ -304,10 +313,23 @@ class DuoController(
             colorOf(settings.getDuoCustomColor()) ?: Color.WHITE
         }
 
-    private fun tapAction(): (() -> Unit)? = when {
-        settings.isDuoOnlyWhenIslandDismissed() -> showIsland
-        settings.isDuoTapForBriefActive() -> openBrief
-        else -> null
+    private val taps = object : DuoTaps {
+        override fun tap(): (() -> Unit)? = when {
+            settings.isDuoOnlyWhenIslandDismissed() -> showIsland
+            settings.isDuoTapForBriefActive() -> openBrief
+            else -> essentials(IslandBridgeContract.DUO_TAP)
+        }
+
+        override fun doubleTap() = essentials(IslandBridgeContract.DUO_DOUBLE_TAP)
+
+        override fun longPress() = essentials(IslandBridgeContract.DUO_LONG_PRESS)
+
+        override fun swipeDown() = essentials(IslandBridgeContract.DUO_SWIPE_DOWN)
+
+        private fun essentials(gesture: String): (() -> Unit)? {
+            if (gesture !in SystemBridge.current.duoActions) return null
+            return { SystemBridge.current.runDuoAction(gesture) }
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -315,16 +337,16 @@ class DuoController(
         val blocked = hidden ||
             (fullscreen && settings.isDuoKeepInFullscreenEnabled() && settings.isDuoDisableInteractionsInFullscreenEnabled())
         val slides = settings.getDuoSlideMode() != "none" || settings.isDuoSlideTrackEnabled()
-        val wanted = !blocked && if (settings.isDuoOnlyWhenIslandDismissed()) islandDismissed else slides || tapAction() != null
+        val wanted = !blocked && if (settings.isDuoOnlyWhenIslandDismissed()) islandDismissed else slides || taps.tap() != null || SystemBridge.current.duoActions.isNotEmpty()
         if (!wanted) {
             removeTouch()
             return
         }
         val actions = gestures ?: DuoGestures(
             context = service,
-            actions = CompactGestureController(service, settings, scope = { null }, openBrief = openBrief, slides = DuoSlideSettings(settings)),
+            slides = CompactGestureController(service, settings, scope = { null }, openBrief = openBrief, slides = DuoSlideSettings(settings)),
             view = target,
-            onTap = ::tapAction,
+            taps = taps,
         ).also { gestures = it }
         actions.placement = placement
         actions.touchRadius = placement.ringReach(settings, density)
@@ -370,6 +392,7 @@ class DuoController(
 
     private fun remove(animate: Boolean) {
         removeTouch()
+        gestures?.release()
         gestures = null
         val leaving = view ?: return
         view = null

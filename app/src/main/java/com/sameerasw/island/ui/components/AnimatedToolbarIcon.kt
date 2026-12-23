@@ -27,6 +27,7 @@ enum class ToolbarIconEffect(val durationMs: Int) {
     STRETCH(500),
     SHINE(750),
     SPIN(650),
+    FULL_SPIN(800),
 }
 
 @Composable
@@ -49,7 +50,8 @@ fun AnimatedToolbarIcon(
         if (selected) {
             progress.snapTo(0f)
             if (effect == null) return@LaunchedEffect
-            val easing = if (effect == ToolbarIconEffect.SPIN) FastOutSlowInEasing else LinearEasing
+            val spins = effect == ToolbarIconEffect.SPIN || effect == ToolbarIconEffect.FULL_SPIN
+            val easing = if (spins) FastOutSlowInEasing else LinearEasing
             progress.animateTo(1f, tween(effect.durationMs, easing = easing))
         } else if (progress.value < 1f) {
             val remainingMs = ((1f - progress.value) * (effect?.durationMs ?: 250)).toInt()
@@ -95,9 +97,10 @@ fun AnimatedToolbarIcon(
                         }
                     }
 
-            ToolbarIconEffect.SPIN ->
+            // A half turn only suits icons that look the same upside down
+            ToolbarIconEffect.SPIN, ToolbarIconEffect.FULL_SPIN ->
                 Modifier.graphicsLayer {
-                    rotationZ = 180f * p
+                    rotationZ = (if (effect == ToolbarIconEffect.FULL_SPIN) 360f else 180f) * p
                     val s = 1f + 0.1f * bell
                     scaleX = s
                     scaleY = s
