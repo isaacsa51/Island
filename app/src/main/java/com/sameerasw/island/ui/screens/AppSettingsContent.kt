@@ -193,7 +193,7 @@ private fun requestTile(context: Context) {
     context.getSystemService(StatusBarManager::class.java).requestAddTileService(
         ComponentName(context, IslandTileService::class.java),
         context.getString(R.string.island_title),
-        Icon.createWithResource(context, R.drawable.rounded_upcoming_24),
+        Icon.createWithResource(context, R.drawable.ic_island_24),
         context.mainExecutor,
     ) { result ->
         if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) toast(context, R.string.qs_tile_already_added)

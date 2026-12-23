@@ -96,7 +96,7 @@ fun OnboardingScreen(viewModel: IslandViewModel, onFinish: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
             ) {
                 Icon(
-                    painter = painterResource(permission?.icon ?: R.drawable.rounded_upcoming_24),
+                    painter = painterResource(permission?.icon ?: R.drawable.ic_island_24),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(72.dp),
