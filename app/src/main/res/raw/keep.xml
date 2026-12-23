@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icons looked up by name at runtime, so the shrinker can't see them -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/rounded_*" />

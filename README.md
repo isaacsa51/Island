@@ -1,10 +1,10 @@
 # Island
 
-A Dynamic Island for Android, built with Material 3 Expressive.
+Live activities around your front camera, built with Material 3 Expressive.
 
 Island grew out of [Essentials](https://github.com/sameerasw/essentials). It works on its own, and connects to Essentials for features that need Shizuku or Root.
 
-> Early development. See [PLAN.md](PLAN.md) for the current stage.
+> Early development.
 
 ## Building
 

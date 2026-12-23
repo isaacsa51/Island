@@ -97,9 +97,8 @@ object LiveUpdateSnoozer {
                 listener.snoozeNotification(sbn.key, SNOOZE_MS)
                 mine[sbn.key] = sbn
                 misses.remove(sbn.key)
-                Log.d(TAG, "snoozed ${sbn.key}")
             } catch (e: Exception) {
-                Log.e(TAG, "snooze failed for ${sbn.key}", e)
+                Log.e(TAG, "snooze failed", e)
             }
         }
         handler.removeCallbacks(poll)
@@ -153,9 +152,8 @@ object LiveUpdateSnoozer {
         keys.forEach { key ->
             try {
                 listener.snoozeNotification(key, UNSNOOZE_MS)
-                Log.d(TAG, "unsnoozed $key")
             } catch (e: Exception) {
-                Log.e(TAG, "unsnooze failed for $key", e)
+                Log.e(TAG, "unsnooze failed", e)
             }
         }
     }

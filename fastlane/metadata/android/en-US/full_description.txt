@@ -1,0 +1,29 @@
+Island turns the space around your front camera into a place for what is happening right now. It stays small while you use other apps, and opens up when you need it.
+
+WHAT IT SHOWS
+• Music and media, with controls and artwork
+• Calls, timers and navigation
+• Messages, with replies and other notification buttons
+• One-time codes, ready to copy
+• Upcoming calendar events and alarms
+• Time, battery and connected Bluetooth devices
+• Network, sound mode, flashlight and other device changes
+
+MAKE IT YOURS
+• Adjust its size and position to fit your camera
+• Choose what appears, how long it stays and what comes first
+• Set colours, glow, outline and shadow
+• Tap, hold, swipe or slide to control it
+• Turn it on or off from Quick Settings
+• Export and import your setup
+
+PRIVATE BY DESIGN
+No account, no ads and no analytics. What Island reads is processed on your phone, and nothing is sent to the developer.
+
+ACCESSIBILITY SERVICE
+Island uses the Accessibility Service API to draw over the status bar, which ordinary overlays cannot do. It also uses it to see which app is open and when the screen is fullscreen or the notification shade, volume panel or a chat bubble is open, so it can move or hide. If you choose to fit Island around your status bar icons, it reads the status bar to find where they are. It can open the notification shade when you use an island control for it. It does not read what you type or tap. Nothing is collected or shared.
+
+OTHER PERMISSIONS
+Notification access is needed for media, calls, messages, timers and navigation. Calendar, nearby devices, local network, system settings and Do Not Disturb access are optional, and Island only asks when you turn on something that needs them.
+
+Some features depend on your Android version and phone. Android 15 and later may hide one-time codes from apps.
