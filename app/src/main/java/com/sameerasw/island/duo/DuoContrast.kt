@@ -19,7 +19,7 @@ internal class DuoContrast(
     private var watchedLayer: SurfaceControl? = null
     private var running = false
     private var pending = false
-    private val refresh = Runnable(::refresh)
+    private val refreshLater = Runnable(::refresh)
 
     var enabled = false
         set(value) {
@@ -60,7 +60,7 @@ internal class DuoContrast(
         if (!running) return
         running = false
         view.viewTreeObserver.removeOnPreDrawListener(this)
-        view.removeCallbacks(refresh)
+        view.removeCallbacks(refreshLater)
         pending = false
         pause()
         onChanged(null)
@@ -75,7 +75,7 @@ internal class DuoContrast(
 
     private fun schedule() {
         if (pending || !running) return
-        pending = view.postDelayed(refresh, SETTLE_MS)
+        pending = view.postDelayed(refreshLater, SETTLE_MS)
     }
 
     private fun refresh() {
