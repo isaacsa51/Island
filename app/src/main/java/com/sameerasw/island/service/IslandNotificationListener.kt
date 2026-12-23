@@ -1207,7 +1207,7 @@ class IslandNotificationListener : NotificationListenerService() {
                     extras.getParcelable<Icon>(Notification.EXTRA_PICTURE_ICON)
                 }
             }.getOrNull()
-            icon?.let { runCatching { it.loadDrawable(this) }.getOrNull() }?.let { return scaledImage(AppUtil.drawableToBitmap(it)) }
+            icon?.let { runCatching { it.loadDrawable(this) }.getOrNull() }?.let { return scaledImage(AppUtil.drawableToBitmap(it, maxSize = MAX_CONTENT_IMAGE_PX)) }
         }
         @Suppress("DEPRECATION")
         val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES) ?: return null

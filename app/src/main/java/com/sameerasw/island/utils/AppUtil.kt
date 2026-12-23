@@ -9,23 +9,27 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.sameerasw.island.domain.model.NotificationApp
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 object AppUtil {
     private const val ICON_SIZE = 96
 
-    private val icons = ConcurrentHashMap<String, ImageBitmap>()
+    private const val MAX_DRAWN_ICON = 192
+    private const val ICON_CACHE_ENTRIES = 96
+
+    private val icons = LruCache<String, ImageBitmap>(ICON_CACHE_ENTRIES)
 
     fun getLowQualityImageBitmap(context: Context, packageName: String): ImageBitmap =
-        icons.getOrPut(packageName) {
+        icons[packageName] ?: run {
             val pm = context.packageManager
             val drawable = runCatching { pm.getApplicationIcon(packageName) }.getOrDefault(pm.defaultActivityIcon)
-            render(drawable, ICON_SIZE, ICON_SIZE).asImageBitmap()
+            render(drawable, ICON_SIZE, ICON_SIZE).asImageBitmap().also { icons.put(packageName, it) }
         }
 
     suspend fun getInstalledApps(context: Context): List<NotificationApp> =
@@ -49,13 +53,13 @@ object AppUtil {
                 .sortedBy { it.appName.lowercase() }
         }
 
-    fun drawableToBitmap(drawable: Drawable, size: Int? = null): Bitmap {
+    fun drawableToBitmap(drawable: Drawable, size: Int? = null, maxSize: Int = MAX_DRAWN_ICON): Bitmap {
         if (drawable is BitmapDrawable && size == null) return drawable.bitmap
-        return render(
-            drawable,
-            size ?: drawable.intrinsicWidth.coerceAtLeast(1),
-            size ?: drawable.intrinsicHeight.coerceAtLeast(1),
-        )
+        if (size != null) return render(drawable, size, size)
+        val width = drawable.intrinsicWidth.coerceAtLeast(1)
+        val height = drawable.intrinsicHeight.coerceAtLeast(1)
+        val scale = (maxSize.toFloat() / maxOf(width, height)).coerceAtMost(1f)
+        return render(drawable, (width * scale).roundToInt().coerceAtLeast(1), (height * scale).roundToInt().coerceAtLeast(1))
     }
 
     private fun render(drawable: Drawable, width: Int, height: Int): Bitmap {
