@@ -60,8 +60,6 @@
     <string name="island_provider_allow">Allow</string>
     <string name="app_airsync" translatable="false">AirSync</string>
     <string name="app_minus" translatable="false">Minus</string>
-    <string name="app_synced" translatable="false">Synced</string>
-    <string name="app_tasker_island" translatable="false">Tasker Island Integration</string>
     <string name="perm_nearby_devices_title">Nearby Devices</string>
     <string name="settings_section_animations">Animations</string>
     <string name="action_get_started">Get Started</string>

@@ -25,6 +25,7 @@ data class KnownProvider(
     }
 }
 
+// Google Play apps only, others show up once they are installed
 object KnownProviders {
     val all: List<KnownProvider> =
         listOf(
@@ -45,18 +46,6 @@ object KnownProviders {
                 nameRes = R.string.app_minus,
                 iconRes = R.drawable.ic_minus,
                 installUrl = "https://play.google.com/store/apps/details?id=com.serranoie.app.minus",
-            ),
-            KnownProvider(
-                packageName = "com.serranoie.app.synced",
-                nameRes = R.string.app_synced,
-                iconRes = R.drawable.ic_synced,
-                installUrl = "https://github.com/isaacsa51/Synced/releases",
-            ),
-            KnownProvider(
-                packageName = "pl.nes0x.taskerislandintergration",
-                nameRes = R.string.app_tasker_island,
-                iconRes = R.drawable.rounded_bolt_24,
-                installUrl = "https://github.com/Nes0x/TaskerIslandIntegration/releases",
             ),
         )
 }

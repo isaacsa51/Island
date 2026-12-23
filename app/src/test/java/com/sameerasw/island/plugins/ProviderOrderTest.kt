@@ -1,6 +1,7 @@
 package com.sameerasw.island.plugins
 
 import com.sameerasw.island.model.IslandPriorityEntries
+import com.sameerasw.island.remote.KnownProviders
 import com.sameerasw.island.remote.PayloadValidator
 import com.sameerasw.island.sdk.DecodedPayload
 import com.sameerasw.island.sdk.IslandCellPayload
@@ -24,6 +25,11 @@ class ProviderOrderTest {
     @Test
     fun anAppThatWasTurnedOffLeavesTheOrder() {
         assertFalse(weather.id in IslandPriorityEntries.normalize(listOf(weather.id, "media")))
+    }
+
+    @Test
+    fun onlyGooglePlayAppsAreSuggested() {
+        assertTrue(KnownProviders.all.all { it.installUrl == "https://play.google.com/store/apps/details?id=${it.packageName}" })
     }
 
     @Test

@@ -370,7 +370,6 @@
     <string name="island_battery_percentage_conditional_title">% o показывать только при процентах ниже уровня...</string>
     <string name="island_battery_status_icon_title">Показать значок</string>
     <string name="status_glance_calendar_options_title">Параметры ивентов календаря</string>
-    <string name="app_tasker_island">Интеграция Tasker</string>
     <string name="island_inline_peek_title">Встроенный предпросмотр</string>
     <string name="island_inline_peek_info">Показывает некоторые оповещения внутри островка, не занимая место дополнительных пузырьков и не расширяясь так сильно.</string>
     <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>

@@ -405,7 +405,6 @@
     <string name="status_glance_calendar_timeframe_15_mins">15分前</string>
     <string name="status_glance_calendar_timeframe_30_mins">30分前</string>
     <string name="island_calendar_priority_hours">%1$d時間</string>
-    <string name="app_tasker_island">Tasker Island 連携</string>
     <string name="island_inline_peek_title">インラインのピークを使用</string>
     <string name="island_inline_peek_info">一部の通知をアイランド内に表示します。サブバブルを置き換えず、場所もあまり取りません。</string>
     <string name="island_time_chip_title">チップに表示</string>

@@ -51,8 +51,6 @@ import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.features.display.sheets.IslandProviderPairingSheet
 import com.sameerasw.island.utils.HapticUtil
 
-private const val PLAY_URL = "https://play.google.com/"
-
 @Composable
 fun IslandProvidersSection(onChanged: () -> Unit = {}) {
     val context = LocalContext.current
@@ -68,10 +66,7 @@ fun IslandProvidersSection(onChanged: () -> Unit = {}) {
     val providers = remember(refresh, connected) {
         ProviderDiscovery.query(context).filter { connected || it.packageName !in IslandBridgeContract.HOST_PACKAGES }
     }
-    // Google Play apps can't point people at downloads from anywhere else
-    val suggested = KnownProviders.all.filter { known ->
-        known.installUrl.startsWith(PLAY_URL) && providers.none { it.packageName == known.packageName }
-    }
+    val suggested = KnownProviders.all.filter { known -> providers.none { it.packageName == known.packageName } }
     var pending by remember { mutableStateOf<ProviderInfo?>(null) }
     val scope = rememberCoroutineScope()
 
