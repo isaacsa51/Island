@@ -1,5 +1,6 @@
 package com.sameerasw.island.ui.screens
 
+import android.content.SharedPreferences
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -17,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,6 +72,11 @@ private class DuoOptions(val settings: IslandSettings) {
         settings.putBoolean(key, value)
     }
 
+    // The tile and Essentials can switch Duo while this tab is open
+    fun refreshEnabled() {
+        flags[IslandSettings.KEY_DUO_ENABLED] = settings.getBoolean(IslandSettings.KEY_DUO_ENABLED, false)
+    }
+
     fun flag(key: String, read: IslandSettings.() -> Boolean): Boolean = flags[key] ?: settings.read()
 
     fun setFlag(key: String, value: Boolean, write: IslandSettings.(Boolean) -> Unit) {
@@ -108,6 +115,13 @@ fun DuoTab(viewModel: IslandViewModel) {
     // Placement is stored per display and orientation
     key(configuration.orientation, configuration.screenWidthDp, configuration.screenHeightDp) {
         val options = remember { DuoOptions(IslandSettings(context)) }
+        DisposableEffect(options) {
+            val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key == IslandSettings.KEY_DUO_ENABLED) options.refreshEnabled()
+            }
+            options.settings.registerOnSharedPreferenceChangeListener(listener)
+            onDispose { options.settings.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
         CompositionLocalProvider(LocalPastelIcons provides true) { DuoContent(options, viewModel) }
     }
 }

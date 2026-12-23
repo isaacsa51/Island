@@ -19,7 +19,7 @@ interface SystemBridge {
     fun openMediaOutput(): Boolean
     fun runLongPressAction()
     fun runDuoAction(gesture: String)
-    fun reportDuo(running: Boolean)
+    fun reportDuo(running: Boolean, available: Boolean)
 
     // Reports true for a light screen behind the area, false for a dark one and null when it isn't known
     fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit)
@@ -53,7 +53,7 @@ object NoBridge : SystemBridge {
     override fun openMediaOutput() = false
     override fun runLongPressAction() = Unit
     override fun runDuoAction(gesture: String) = Unit
-    override fun reportDuo(running: Boolean) = Unit
+    override fun reportDuo(running: Boolean, available: Boolean) = Unit
     override fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit) = Unit
     override fun stopWatchingBackdrop() = Unit
     override fun hideStatusBar(flags: Set<String>) = Unit

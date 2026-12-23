@@ -1,15 +1,11 @@
 package com.sameerasw.island.ui.screens
 
-import android.app.StatusBarManager
-import android.content.ComponentName
 import android.content.Context
-import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +30,6 @@ import com.sameerasw.island.R
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.data.IslandSettings
-import com.sameerasw.island.tiles.IslandTileService
 import com.sameerasw.island.ui.components.AboutCard
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.openUrl
@@ -44,6 +39,7 @@ import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.cards.PermissionCard
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.ImportSettingsSheet
+import com.sameerasw.island.ui.core.sheets.QuickSettingsTilesSheet
 import com.sameerasw.island.ui.modifiers.AppRipple
 import com.sameerasw.island.ui.state.AppAppearance
 import com.sameerasw.island.utils.HapticUtil
@@ -63,6 +59,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     var pendingImport by remember { mutableStateOf<String?>(null) }
+    var choosingTile by remember { mutableStateOf(false) }
     val bridge by EssentialsBridge.status.collectAsState()
     val approval = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { EssentialsBridge.connect() }
 
@@ -94,7 +91,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                 FeatureCard(
                     title = stringResource(R.string.feat_qs_tiles_title),
                     iconRes = R.drawable.rounded_widgets_24,
-                    onClick = { requestTile(context) },
+                    onClick = { choosingTile = true },
                 )
             }
         }
@@ -201,6 +198,9 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
         }
     }
 
+    if (choosingTile && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        QuickSettingsTilesSheet(onDismissRequest = { choosingTile = false })
+    }
     pendingImport?.let { json ->
         ImportSettingsSheet(json = json, viewModel = viewModel, onDismissRequest = { pendingImport = null })
     }
@@ -230,18 +230,6 @@ private fun SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
         content = content,
     )
-}
-
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun requestTile(context: Context) {
-    context.getSystemService(StatusBarManager::class.java).requestAddTileService(
-        ComponentName(context, IslandTileService::class.java),
-        context.getString(R.string.island_title),
-        Icon.createWithResource(context, R.drawable.ic_island_24),
-        context.mainExecutor,
-    ) { result ->
-        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) toast(context, R.string.qs_tile_already_added)
-    }
 }
 
 private fun toast(context: Context, @StringRes message: Int) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()

@@ -53,7 +53,7 @@ class DuoController(
     private var onLauncher = false
 
     private val apply = Runnable(::applyState)
-    private var reported: Boolean? = null
+    private var reported: Pair<Boolean, Boolean>? = null
     private var lastRotation = -1
     private var lastProfile: String? = null
 
@@ -103,7 +103,7 @@ class DuoController(
         settings.unregisterOnSharedPreferenceChangeListener(this)
         handler.removeCallbacksAndMessages(null)
         remove(animate = false)
-        SystemBridge.current.reportDuo(false)
+        SystemBridge.current.reportDuo(running = false, available = false)
     }
 
     fun setIslandVisible(visible: Boolean) = onMain {
@@ -202,9 +202,10 @@ class DuoController(
 
     private fun applyState() {
         val enabled = settings.isDuoEnabled()
-        if (enabled != reported) {
-            reported = enabled
-            SystemBridge.current.reportDuo(enabled)
+        val report = enabled to settings.isDuoAvailable()
+        if (report != reported) {
+            reported = report
+            SystemBridge.current.reportDuo(report.first, report.second)
         }
         if (!enabled) {
             remove(animate = true)

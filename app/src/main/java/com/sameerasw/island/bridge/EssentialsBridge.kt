@@ -14,6 +14,7 @@ import android.view.SurfaceControl
 import com.sameerasw.island.bridge.api.IIslandBridge
 import com.sameerasw.island.bridge.api.IIslandClient
 import com.sameerasw.island.bridge.api.IslandBridgeContract
+import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.service.IslandAccessibilityService
@@ -63,6 +64,9 @@ object EssentialsBridge : SystemBridge {
     @Volatile
     private var duoRunning: Boolean? = null
 
+    @Volatile
+    private var duoAvailable: Boolean? = null
+
     // Main thread only
     private var onBackdrop: ((Boolean?) -> Unit)? = null
 
@@ -103,6 +107,14 @@ object EssentialsBridge : SystemBridge {
                     lose(BridgeState.NOT_APPROVED)
                 }
             }
+        }
+
+        override fun setIslandEnabled(enabled: Boolean) {
+            mainHandler.post { IslandSettings(app).setIslandEnabled(enabled) }
+        }
+
+        override fun setDuoEnabled(enabled: Boolean) {
+            mainHandler.post { IslandSettings(app).setDuoEnabled(enabled) }
         }
 
         override fun onBackdropChanged(backdrop: Int) {
@@ -215,6 +227,7 @@ object EssentialsBridge : SystemBridge {
         // Duo hasn't reported yet while the accessibility service starts
         val duo = duoRunning ?: false.takeIf { !AccessibilityAccess.isGranted(app) }
         if (duo != null) send { it.reportDuo(duo) }
+        duoAvailable?.let { available -> send { it.reportSwitches(available) } }
     }
 
     private fun publish(status: Bundle) {
@@ -287,9 +300,11 @@ object EssentialsBridge : SystemBridge {
 
     override fun runDuoAction(gesture: String) = send { it.runDuoAction(gesture) }
 
-    override fun reportDuo(running: Boolean) {
+    override fun reportDuo(running: Boolean, available: Boolean) {
         duoRunning = running
+        duoAvailable = available
         send { it.reportDuo(running) }
+        send { it.reportSwitches(available) }
     }
 
     override fun watchBackdrop(displayId: Int, layer: SurfaceControl?, area: Rect, onChanged: (Boolean?) -> Unit) {
