@@ -1,0 +1,16 @@
+package com.sameerasw.island.utils
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+
+object MediaOutputSwitcher {
+    fun open(context: Context) {
+        val panel = Intent(Settings.Panel.ACTION_VOLUME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val bluetooth = Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || runCatching { context.startActivity(panel) }.isFailure) {
+            runCatching { context.startActivity(bluetooth) }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Shows Island over the status bar, and hides or moves it when the open app, a fullscreen app or the notification shade needs the space. Island does not collect or share what is on your screen.</string>
+    <string name="setup_accessibility_disclosure">Island uses the Accessibility Service API to draw over the status bar, and to see which app is open and when the screen is fullscreen or the notification shade is down. If you turn it on, it also reads where status bar icons are so it can avoid them.\n\nThis stays on your device. Nothing is collected or shared.</string>
+    <string name="setup_time_battery_title">Time &amp;amp; battery</string>
+    <string name="mode_confirm_decline">Not now</string>
+    <string name="sound_mode_sound">Geluid</string>
+    <string name="sound_mode_vibrate">Trillen</string>
+    <string name="sound_mode_silent">Stil</string>
+    <string name="perm_accessibility_title">Toegankelijkheidsservice</string>
+    <string name="label_clear_all">Clear all</string>
+    <string name="action_continue">Doorgaan</string>
+    <string name="feat_flashlight_title">Zaklamp</string>
+    <string name="island_enable_title">Zet Eiland aan</string>
+    <string name="island_action_show">Show</string>
+    <string name="media_output_this_phone">This phone</string>
+    <string name="media_output_wired">Wired</string>
+    <string name="island_brief_app_search_hint">Apps zoeken</string>
+    <string name="island_time_ago_now">now</string>
+    <string name="island_time_ago_min">%d min</string>
+    <string name="island_time_ago_hr">%d hr</string>
+    <string name="island_time_ago_day">%d d</string>
+</resources>
