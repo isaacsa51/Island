@@ -67,6 +67,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.ui.components.IslandFloatingToolbar
+import com.sameerasw.island.ui.components.SeasonalEffectsOverlay
 import com.sameerasw.island.ui.components.SplashLogoHandoff
 import com.sameerasw.island.ui.components.ToolbarItem
 import com.sameerasw.island.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
@@ -104,6 +105,9 @@ import com.sameerasw.island.ui.navigation.TwoPaneScene
 import com.sameerasw.island.ui.navigation.TwoPaneSceneStrategy
 import com.sameerasw.island.ui.navigation.UnderlayBlur
 import com.sameerasw.island.ui.navigation.rememberPaneLayout
+import com.sameerasw.island.ui.state.AppAppearance
+import com.sameerasw.island.ui.theme.fabContainerColor
+import com.sameerasw.island.ui.theme.fabContentColor
 import com.sameerasw.island.utils.DeviceUtils
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
@@ -147,19 +151,23 @@ fun IslandMainScreen(
     val isAtHome = route == IslandRoute.Home
     val paneLayout = rememberPaneLayout()
     val paneStrategy = remember(paneLayout) { TwoPaneSceneStrategy(paneLayout) }
-    var effectsEnabled by remember { mutableStateOf(!DeviceUtils.isPowerSaveMode(context)) }
+    var powerSave by remember { mutableStateOf(DeviceUtils.isPowerSaveMode(context)) }
+    val appearance = AppAppearance.settings
+    val blurEnabled = appearance.blur && !powerSave
+    val motionBlurEnabled = appearance.motionBlur && !powerSave
     SideEffect { navigation.isTwoPane = paneLayout != null }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.reload()
         viewModel.refreshPermissions()
         EssentialsBridge.connect()
-        effectsEnabled = !DeviceUtils.isPowerSaveMode(context)
+        powerSave = DeviceUtils.isPowerSaveMode(context)
         onPauseOrDispose {}
     }
 
     val tabs = IslandTab.entries
-    val pagerState = rememberPagerState { tabs.size }
+    val defaultPage = IslandTab.from(appearance.defaultTab).ordinal
+    val pagerState = rememberPagerState(initialPage = defaultPage) { tabs.size }
     val tabSwitchProgress = remember { Animatable(1f) }
     var tabSwitchDirection by remember { mutableFloatStateOf(1f) }
     val jumpToTab: suspend (Int) -> Unit = { target ->
@@ -176,10 +184,10 @@ fun IslandMainScreen(
     TabHaptics(pagerState)
 
     val backProgress = remember { Animatable(0f) }
-    PredictiveBackHandler(enabled = isAtHome && pagerState.currentPage != 0) { progress ->
+    PredictiveBackHandler(enabled = isAtHome && pagerState.currentPage != defaultPage) { progress ->
         try {
             progress.collect { backProgress.snapTo(it.progress) }
-            scope.launch { jumpToTab(0) }
+            scope.launch { jumpToTab(defaultPage) }
             scope.launch { backProgress.animateTo(0f, tween(400)) }
         } catch (_: CancellationException) {
             scope.launch { backProgress.animateTo(0f, tween(300)) }
@@ -205,7 +213,7 @@ fun IslandMainScreen(
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
             val density = LocalDensity.current
             val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val blurRadius = if (effectsEnabled) BLUR_RADIUS else 0f
+            val blurRadius = if (blurEnabled) BLUR_RADIUS else 0f
             Box(
                 Modifier
                     .fillMaxSize()
@@ -226,6 +234,7 @@ fun IslandMainScreen(
                     selectedIndex = pagerState.targetPage,
                     title = if (isAtHome) null else stringResource(titleOf(route)),
                     onBackClick = if (isAtHome) null else navigation::pop,
+                    showLabels = appearance.toolbarLabels,
                     backCollapsed = !isAtHome && barHost.dismissProgress >= AppNavTransitions.thresholdProgress,
                     items = tabs.map { tab ->
                         val isLogo = tab == IslandTab.PLUGINS
@@ -247,8 +256,8 @@ fun IslandMainScreen(
                                 onPreview(center)
                             },
                             modifier = Modifier.onGloballyPositioned { center = it.boundsInRoot().center },
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            containerColor = fabContainerColor(),
+                            contentColor = fabContentColor(),
                             shape = MaterialTheme.shapes.large,
                             elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                         ) {
@@ -273,7 +282,7 @@ fun IslandMainScreen(
                         .liquidRipple(
                             trigger = AppRipple.trigger,
                             origin = AppRipple.origin,
-                            enabled = effectsEnabled,
+                            enabled = appearance.ripple && !powerSave,
                             durationMillis = 2800,
                             amplitudeDp = 34f,
                         )
@@ -317,11 +326,11 @@ fun IslandMainScreen(
                                             scaleX = scale
                                             scaleY = scale
                                         }
-                                        .scrollMotionBlur(pagerState, enabled = effectsEnabled),
-                                    userScrollEnabled = isAtHome || paneLayout != null,
+                                        .scrollMotionBlur(pagerState, enabled = motionBlurEnabled),
+                                    userScrollEnabled = appearance.swipeTabs && (isAtHome || paneLayout != null),
                                     key = { tabs[it].name },
                                 ) { page ->
-                                    ScrollingPage(contentPadding, effectsEnabled) {
+                                    ScrollingPage(contentPadding, motionBlurEnabled) {
                                         when (tabs[page]) {
                                             IslandTab.PLUGINS -> IslandPluginsUI(viewModel, onOpenPage = { navigation.navigate(IslandRoute.Page(it)) })
                                             IslandTab.BEHAVIOR -> BehaviorTab(
@@ -338,14 +347,16 @@ fun IslandMainScreen(
                             }
                         }
                         entry<IslandRoute.Page>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { page ->
-                            DetailPage(page, navigation, contentPadding, effectsEnabled) { PageContent(page.id, viewModel) }
+                            DetailPage(page, navigation, contentPadding, motionBlurEnabled) { PageContent(page.id, viewModel) }
                         }
                         entry<IslandRoute.Permissions>(metadata = mapOf(ROUTE_METADATA_KEY to IslandRoute.Permissions)) {
-                            DetailPage(IslandRoute.Permissions, navigation, contentPadding, effectsEnabled) { PermissionsContent(viewModel) }
+                            DetailPage(IslandRoute.Permissions, navigation, contentPadding, motionBlurEnabled) { PermissionsContent(viewModel) }
                         }
                     },
                 )
             }
+
+            SeasonalEffectsOverlay(Modifier.fillMaxSize())
 
             AnimatedVisibility(
                 visible = !viewModel.isOnboardingDone.value,
@@ -390,12 +401,12 @@ private fun DetailPage(
     route: IslandRoute,
     navigation: IslandNavigationViewModel,
     contentPadding: PaddingValues,
-    effectsEnabled: Boolean,
+    motionBlurEnabled: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     UnderlayBlur(route = route, backStack = navigation.backStack, lastNavWasPop = navigation.lastNavWasPop) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
-            ScrollingPage(contentPadding, effectsEnabled, content)
+            ScrollingPage(contentPadding, motionBlurEnabled, content)
         }
     }
 }
@@ -403,14 +414,14 @@ private fun DetailPage(
 @Composable
 private fun ScrollingPage(
     contentPadding: PaddingValues,
-    effectsEnabled: Boolean,
+    motionBlurEnabled: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .scrollMotionBlur(scrollState, enabled = effectsEnabled)
+            .scrollMotionBlur(scrollState, enabled = motionBlurEnabled)
             .verticalScroll(scrollState)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .padding(contentPadding)

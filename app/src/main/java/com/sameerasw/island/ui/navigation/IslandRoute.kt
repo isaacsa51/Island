@@ -26,6 +26,11 @@ enum class IslandTab(
     PLUGINS(R.string.tab_plugins, R.drawable.ic_island_24, ToolbarIconEffect.STRETCH),
     BEHAVIOR(R.string.island_section_behavior, R.drawable.rounded_tune_24, ToolbarIconEffect.SHINE),
     SETTINGS(R.string.label_settings, R.drawable.rounded_settings_24, ToolbarIconEffect.SPIN),
+    ;
+
+    companion object {
+        fun from(name: String?): IslandTab = entries.firstOrNull { it.name == name } ?: PLUGINS
+    }
 }
 
 class IslandNavigationViewModel : ViewModel() {

@@ -2,6 +2,7 @@ package com.sameerasw.island.utils
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import kotlin.math.abs
 
 object ColorUtil {
@@ -44,5 +45,18 @@ object ColorUtil {
     fun getVibrantColorFor(key: Any): Color {
         val baseColor = getPastelColorFor(key)
         return toRichColor(baseColor)
+    }
+
+    fun getAppIconColorFor(key: Any): Color {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(getPastelColorFor(key).toArgb(), hsv)
+        hsv[1] = 0.78f
+        hsv[2] = 0.88f
+        var color = android.graphics.Color.HSVToColor(hsv)
+        while (hsv[2] > 0.25f && ColorUtils.calculateContrast(android.graphics.Color.WHITE, color) < 3.0) {
+            hsv[2] = (hsv[2] - 0.04f).coerceAtLeast(0.25f)
+            color = android.graphics.Color.HSVToColor(hsv)
+        }
+        return Color(color)
     }
 }

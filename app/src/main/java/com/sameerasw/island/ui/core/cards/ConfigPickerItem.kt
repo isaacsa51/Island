@@ -68,12 +68,7 @@ fun ConfigPickerItem(
         leadingContent =
             if (iconRes != null && iconRes != 0) {
                 {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = title,
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    SettingIcon(iconRes, contentDescription = title)
                 }
             } else {
                 null

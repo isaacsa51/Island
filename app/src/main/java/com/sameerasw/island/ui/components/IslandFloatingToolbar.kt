@@ -90,6 +90,10 @@ import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import com.sameerasw.island.R
 import com.sameerasw.island.ui.modifiers.appMarquee
+import com.sameerasw.island.ui.theme.toolbarContainerColor
+import com.sameerasw.island.ui.theme.toolbarContentColor
+import com.sameerasw.island.ui.theme.toolbarPillColor
+import com.sameerasw.island.ui.theme.toolbarSelectedContentColor
 import com.sameerasw.island.utils.HapticUtil
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -101,6 +105,7 @@ private val LABEL_START_PADDING = 12.dp
 private val LABEL_END_PADDING = 4.dp
 private val LABEL_FADE = 8.dp
 private val ITEM_GAP = 2.dp
+private const val UNLABELED_SLOTS = 5
 
 private fun pillCoverage(bounds: Pair<Float, Float>?, pillLeft: Float, pillRight: Float): Float {
     if (bounds == null) return 0f
@@ -130,6 +135,7 @@ fun IslandFloatingToolbar(
     title: String? = null,
     onBackClick: (() -> Unit)? = null,
     backCollapsed: Boolean = false,
+    showLabels: Boolean = true,
 ) {
     val view = LocalView.current
     val itemBounds = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
@@ -148,21 +154,30 @@ fun IslandFloatingToolbar(
         trail.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
     }
 
-    val contentColor = MaterialTheme.colorScheme.background
-    val containerColor = MaterialTheme.colorScheme.primary
+    val contentColor = toolbarContentColor()
+    val containerColor = toolbarContainerColor()
+    val pillColor = toolbarPillColor()
+    val selectedColor = toolbarSelectedContentColor()
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelLarge
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val maxTabbedWidth = (screenWidth - 32.dp - 8.dp - 64.dp).coerceAtLeast(48.dp)
     val iconSlotsWidth = (48.dp + ITEM_GAP) * (items.size - 1).coerceAtLeast(0)
-    val selectedLabel = stringResource(items[selectedIndex].labelRes)
-    val selectedLabelTextWidth = remember(selectedLabel, labelStyle, density) {
-        with(density) { textMeasurer.measure(selectedLabel, labelStyle, maxLines = 1, softWrap = false).size.width.toDp() }
+    val labels = items.map { stringResource(it.labelRes) }
+    val labelWidth = remember(labels, labelStyle, density) {
+        with(density) { labels.maxOf { textMeasurer.measure(it, labelStyle, maxLines = 1, softWrap = false).size.width }.toDp() }
     }
-    val selectedItemWidth = (LABEL_START_PADDING + 24.dp + LABEL_FADE * 2 + selectedLabelTextWidth + LABEL_END_PADDING)
+    // Sized for the longest label, so the toolbar keeps its width on every tab and page
+    val labeledWidth = (LABEL_START_PADDING + 24.dp + LABEL_FADE * 2 + labelWidth + LABEL_END_PADDING)
         .coerceIn(48.dp, (maxTabbedWidth - iconSlotsWidth).coerceAtLeast(48.dp))
-    val titleWidth = (maxTabbedWidth - 48.dp - 8.dp).coerceIn(0.dp, 192.dp)
+    val tabbedWidth = if (showLabels) {
+        iconSlotsWidth + labeledWidth
+    } else {
+        (48.dp * UNLABELED_SLOTS + ITEM_GAP * (UNLABELED_SLOTS - 1)).coerceAtMost(maxTabbedWidth)
+    }
+    val evenWidth = (tabbedWidth - ITEM_GAP * (items.size - 1)) / items.size
+    val titleWidth = (tabbedWidth - 48.dp - 8.dp).coerceAtLeast(0.dp)
 
     val collapse by animateFloatAsState(
         targetValue = if (backCollapsed) 1f else 0f,
@@ -215,8 +230,8 @@ fun IslandFloatingToolbar(
                                     .height(48.dp)
                                     .width(48.dp + (8.dp + titleWidth) * collapse),
                                 colors = IconButtonDefaults.filledIconButtonColors(
-                                    contentColor = containerColor,
-                                    containerColor = contentColor,
+                                    contentColor = selectedColor,
+                                    containerColor = pillColor,
                                 ),
                             ) {
                                 Icon(
@@ -311,7 +326,7 @@ fun IslandFloatingToolbar(
                                                 val row = Path().apply {
                                                     addRoundRect(RoundRect(rowRect, CornerRadius(rowRect.height / 2f)))
                                                 }
-                                                drawPath(Path.combine(PathOperation.Intersect, pillPath, row), contentColor)
+                                                drawPath(Path.combine(PathOperation.Intersect, pillPath, row), pillColor)
                                             },
                                     )
                                 }
@@ -319,7 +334,7 @@ fun IslandFloatingToolbar(
                                     items.forEachIndexed { index, item ->
                                         val isSelected = selectedIndex == index
                                         val itemWidth by animateDpAsState(
-                                            targetValue = if (isSelected) selectedItemWidth else 48.dp,
+                                            targetValue = if (!showLabels) evenWidth else if (isSelected) labeledWidth else 48.dp,
                                             animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
                                             label = "item_width_$index",
                                         )
@@ -333,7 +348,8 @@ fun IslandFloatingToolbar(
                                         ToolbarTab(
                                             item = item,
                                             isSelected = isSelected,
-                                            tint = lerp(contentColor, containerColor, coverage),
+                                            tint = lerp(contentColor, selectedColor, coverage),
+                                            showLabel = showLabels && isSelected,
                                             modifier = Modifier
                                                 .onPlaced { coords ->
                                                     val x = coords.positionInParent().x
@@ -354,9 +370,9 @@ fun IslandFloatingToolbar(
 }
 
 @Composable
-private fun ToolbarTab(item: ToolbarItem, isSelected: Boolean, tint: Color, modifier: Modifier) {
+private fun ToolbarTab(item: ToolbarItem, isSelected: Boolean, showLabel: Boolean, tint: Color, modifier: Modifier) {
     val view = LocalView.current
-    val iconSlot = if (isSelected) item.iconSlot else null
+    val iconSlot = if (showLabel) item.iconSlot else null
     IconButton(
         onClick = {
             HapticUtil.performVirtualKeyHaptic(view)
@@ -370,7 +386,7 @@ private fun ToolbarTab(item: ToolbarItem, isSelected: Boolean, tint: Color, modi
             horizontalArrangement = Arrangement.Center,
             modifier = when {
                 iconSlot != null -> Modifier.padding(horizontal = LABEL_END_PADDING)
-                isSelected -> Modifier.padding(start = LABEL_START_PADDING, end = LABEL_END_PADDING)
+                showLabel -> Modifier.padding(start = LABEL_START_PADDING, end = LABEL_END_PADDING)
                 else -> Modifier
             },
         ) {
@@ -398,7 +414,7 @@ private fun ToolbarTab(item: ToolbarItem, isSelected: Boolean, tint: Color, modi
                         .graphicsLayer { alpha = item.iconAlpha?.invoke() ?: 1f },
                 )
             }
-            if (isSelected) {
+            if (showLabel) {
                 Text(
                     text = stringResource(item.labelRes),
                     style = MaterialTheme.typography.labelLarge,

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenu
+import com.sameerasw.island.ui.core.cards.SettingIcon
 import com.sameerasw.island.utils.HapticUtil
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -102,15 +102,7 @@ fun ConfigSliderItem(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (finalIconRes != 0) {
-                    Icon(
-                        painter = painterResource(id = finalIconRes),
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .padding(end = 12.dp)
-                                .size(24.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    SettingIcon(finalIconRes, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     val formattedValue = if (showValue) valueFormatter(value) else ""

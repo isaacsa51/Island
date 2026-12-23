@@ -2,6 +2,7 @@ package com.sameerasw.island
 
 import android.app.Application
 import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.ui.state.AppAppearance
 import com.sameerasw.island.ui.state.MarqueeSpeed
 import com.sameerasw.island.ui.theme.SystemFontState
 import com.sameerasw.island.utils.CarConnectionMonitor
@@ -15,6 +16,7 @@ class IslandApp : Application() {
         OwnAppForeground.register(this)
         SystemFontState.init(this)
         MarqueeSpeed.init(this)
+        AppAppearance.init(this)
         HapticUtil.initialize(this)
         CarConnectionMonitor.initialize(this)
     }

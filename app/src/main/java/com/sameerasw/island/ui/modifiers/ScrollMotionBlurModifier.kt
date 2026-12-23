@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import com.sameerasw.island.ui.state.AppAppearance
 import kotlinx.coroutines.isActive
 import org.intellij.lang.annotations.Language
 import kotlin.math.abs
@@ -119,7 +120,7 @@ private object Api33ScrollBlur {
         val shader = remember { RuntimeShader(DIRECTIONAL_BLUR_AGSL) }
 
         return modifier.graphicsLayer {
-            val vel = animatedVelocity.value
+            val vel = animatedVelocity.value * AppAppearance.settings.motionBlurScale
             if (abs(vel) > 0.05f) {
                 shader.setFloatUniform("resolution", size.width, size.height)
                 shader.setFloatUniform("scrollVelocity", vel)

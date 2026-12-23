@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -43,6 +42,7 @@ import com.sameerasw.island.domain.model.AppSelection
 import com.sameerasw.island.domain.model.NotificationApp
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.AppToggleItem
+import com.sameerasw.island.ui.core.controls.Switch
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheetDefaults
 import com.sameerasw.island.utils.AppUtil
 import com.sameerasw.island.utils.HapticUtil

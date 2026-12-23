@@ -33,7 +33,7 @@ class EssentialsConfigCompatibilityTest {
     @Test
     fun everyIslandSettingIsRestoredFromAnEssentialsBackup() {
         val local = setOf(
-            "onboarding_done", "developer_mode", "mac_battery_level", "mac_battery_is_charging", "airsync_mac_connected",
+            "onboarding_done", "developer_mode", "toolbar_labels", "default_tab", "mac_battery_level", "mac_battery_is_charging", "airsync_mac_connected",
             "island_preview_ring", "island_preview_stage",
         )
         val ignored = islandKeys.filter { !IslandConfigFile.acceptsFromEssentials(it) && it !in local }

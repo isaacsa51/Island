@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.ripple
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.ui.core.controls.Switch
 import com.sameerasw.island.ui.theme.cardListItemColors
 import com.sameerasw.island.utils.HapticUtil
 
@@ -106,18 +106,8 @@ fun IconToggleItem(
         }
         leadingIcon != null -> leadingIcon
         finalIconRes == 0 -> null
-        pastel -> {
-            { PastelIcon(finalIconRes, contentDescription = title) }
-        }
         else -> {
-            {
-                Icon(
-                    painter = painterResource(id = finalIconRes),
-                    contentDescription = title,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+            { SettingIcon(finalIconRes, contentDescription = title) }
         }
     }
 

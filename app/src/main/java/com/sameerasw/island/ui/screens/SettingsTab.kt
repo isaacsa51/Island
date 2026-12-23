@@ -125,6 +125,13 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                 }
             }
         }
+        TranslatableText(
+            stringResId = R.string.settings_section_customizations,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+        CustomizationSettings()
         RoundedCardContainer {
             FeatureCard(
                 title = stringResource(R.string.btn_export_config),
