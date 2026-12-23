@@ -9,6 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -20,8 +23,8 @@ import com.sameerasw.island.ui.theme.IslandTheme
 import com.sameerasw.island.viewmodels.IslandViewModel
 import kotlinx.coroutines.delay
 
-private const val SPLASH_LOGO_MIN_MS = 1_150L
-private const val SPLASH_EXIT_MS = 700L
+private const val SPLASH_LOGO_MIN_MS = 1_550L
+private const val SPLASH_EXIT_MS = 850L
 
 class MainActivity : ComponentActivity() {
     private val viewModel: IslandViewModel by viewModels()
@@ -39,7 +42,9 @@ class MainActivity : ComponentActivity() {
         splashScreen.setOnExitAnimationListener(::exitSplash)
         setContent {
             IslandTheme {
-                IslandMainScreen(viewModel, navigation, splashLogo)
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    IslandMainScreen(viewModel, navigation, splashLogo)
+                }
                 LaunchedEffect(Unit) {
                     delay(100)
                     isReady = true
