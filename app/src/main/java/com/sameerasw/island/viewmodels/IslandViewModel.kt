@@ -99,6 +99,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandDismissOnOutside = mutableStateOf(false)
     val isIslandBriefAppSearch = mutableStateOf(false)
     val isIslandGestureHints = mutableStateOf(true)
+    val isIslandAttachments = mutableStateOf(true)
     val islandExpandedScale = mutableFloatStateOf(1f)
     val islandCarouselScale = mutableFloatStateOf(1f)
     val islandCameraPosition = mutableStateOf(IslandSettings.ISLAND_CAMERA_POSITION_CENTER)
@@ -311,6 +312,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandDismissOnOutside.value = settings.isIslandDismissOnOutsideEnabled()
         isIslandBriefAppSearch.value = settings.isIslandBriefAppSearchEnabled()
         isIslandGestureHints.value = settings.isIslandGestureHintsEnabled()
+        isIslandAttachments.value = settings.isIslandAttachmentsEnabled()
         islandExpandedScale.floatValue = settings.getIslandExpandedScale()
         islandCarouselScale.floatValue = settings.getIslandCarouselScale()
         islandCameraPosition.value = settings.getIslandCameraPosition()
@@ -809,6 +811,11 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandBriefAppSearch(enabled: Boolean) {
         isIslandBriefAppSearch.value = enabled
         settings.setIslandBriefAppSearchEnabled(enabled)
+    }
+
+    fun setIslandAttachments(enabled: Boolean) {
+        isIslandAttachments.value = enabled
+        settings.setIslandAttachmentsEnabled(enabled)
     }
 
     fun setIslandGestureHints(enabled: Boolean) {

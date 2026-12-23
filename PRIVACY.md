@@ -28,6 +28,12 @@ All of this is processed on your phone.
 
 Island does not send Essentials your notifications, calendar events or anything read through the accessibility service. You can disconnect Island at any time in the island settings in Essentials.
 
+## Other apps on your island (optional)
+
+Apps that support Island, such as Overcast and AirSync, can show their own content on it. Nothing happens until you allow an app in Island. Island then sends that app only how to draw its content: the island's size, layout and accent colour, the screen density and font size, whether power saving is on, and your taps on that app's own content. It does not send your notifications, calendar events or settings. You can turn an app off at any time. What the app itself does is covered by its own privacy policy.
+
+If you also allow Essentials here, it shows Conscious gate, Caffeinate and your trips the same way.
+
 ## Network use
 
 Island only makes its own network requests to a Starlink dish on your local network, and only when you turn that feature on. Links you tap open in another app, which has its own privacy policy.

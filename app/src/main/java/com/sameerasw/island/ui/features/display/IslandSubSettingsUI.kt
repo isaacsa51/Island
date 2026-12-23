@@ -55,6 +55,7 @@ import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.island.ui.core.sheets.BackdropBlurUnavailableBottomSheet
 import com.sameerasw.island.ui.core.sheets.InlinePeekInfoBottomSheet
+import com.sameerasw.island.ui.core.sheets.IslandAttachmentsInfoBottomSheet
 import com.sameerasw.island.ui.core.sheets.PersistentOrderInfoBottomSheet
 import com.sameerasw.island.ui.core.sheets.PreferStillIslandInfoBottomSheet
 import com.sameerasw.island.ui.core.sheets.StatusBarAwareWidthInfoBottomSheet
@@ -111,6 +112,12 @@ fun IslandPlacementSettingsUI(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    var showAttachmentsInfo by remember { mutableStateOf(false) }
+
+    if (showAttachmentsInfo) {
+        IslandAttachmentsInfoBottomSheet(onDismissRequest = { showAttachmentsInfo = false })
+    }
+
     val displayConfiguration = LocalConfiguration.current
     LaunchedEffect(displayConfiguration.screenWidthDp, displayConfiguration.screenHeightDp,
         displayConfiguration.orientation) {
@@ -553,6 +560,21 @@ fun IslandPlacementSettingsUI(
                     labelProvider = { if (it == IslandSettings.ISLAND_LIVE_ORDER_PRIORITY) priorityLabel else recentLabel },
                     title = R.string.island_live_order_title,
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            IslandSettingsSection(R.string.island_section_attachments) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_link_24,
+                    title = stringResource(R.string.island_attachments_title),
+                    isChecked = viewModel.isIslandAttachments.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandAttachments(checked)
+                    },
+                    onInfoClick = { showAttachmentsInfo = true },
                 )
             }
         }

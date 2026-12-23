@@ -43,8 +43,11 @@ import com.sameerasw.island.R
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.model.IslandPriorityEntries
 import com.sameerasw.island.plugins.brief.BriefPlugin
 import com.sameerasw.island.plugins.brief.BriefSections
+import com.sameerasw.island.remote.ProviderDiscovery
+import com.sameerasw.island.remote.ProviderTrustStore
 import com.sameerasw.island.sdk.IslandCardShape
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
@@ -227,13 +230,28 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val view = LocalView.current
     val settings = remember { IslandSettings(context) }
-    var saved by remember { mutableStateOf(BriefSections.ordered(settings.getIslandBriefSectionOrder(), emptyList())) }
-    var hidden by remember { mutableStateOf(BriefSections.hidden(settings.getIslandBriefHiddenSections(), emptyList())) }
+    val providers = remember {
+        val trust = ProviderTrustStore(settings)
+        ProviderDiscovery.query(context)
+            .filter { trust.isEnabled(it.packageName) && settings.getIslandProviderCardShapes(it.packageName).isNotEmpty() }
+            .sortedBy { it.packageName }
+            .associateBy { IslandPriorityEntries.providerId(it.packageName) }
+    }
+    val packages = remember { providers.values.map { it.packageName } }
+    var saved by remember { mutableStateOf(BriefSections.ordered(settings.getIslandBriefSectionOrder(), packages)) }
+    var hidden by remember { mutableStateOf(BriefSections.hidden(settings.getIslandBriefHiddenSections(), packages)) }
     var shapes by remember { mutableStateOf(settings.getIslandBriefCardShapes()) }
     var editing by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(saved) }
 
-    fun squaresFor(picked: Map<String, String>): Set<String> = setOfNotNull(BriefSections.LIVE.takeIf { (picked[BriefSections.LIVE] ?: IslandCardShape.SQUARE) == IslandCardShape.SQUARE })
+    fun squaresFor(picked: Map<String, String>): Set<String> = providers.filterValues { provider ->
+        val shape = picked[provider.packageName]
+        if (shape != null) {
+            shape == IslandCardShape.SQUARE
+        } else {
+            settings.getIslandProviderCardShapes(provider.packageName) == setOf(IslandCardShape.SQUARE)
+        }
+    }.keys + setOfNotNull(BriefSections.LIVE.takeIf { (picked[BriefSections.LIVE] ?: IslandCardShape.SQUARE) == IslandCardShape.SQUARE })
     val squares = squaresFor(shapes)
 
     val commit = {
@@ -283,6 +301,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                             HideLine()
                             return@ReorderableItem
                         }
+                        val provider = providers[id]
                         val below = editing && index > working.indexOf(HIDE_LINE)
                         val live = id == BriefSections.LIVE
                         val pickShape = { key: String, shape: String ->
@@ -298,6 +317,14 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                     CardShapePicker(
                                         selected = shapes[BriefSections.LIVE] ?: IslandCardShape.SQUARE,
                                         onSelected = { pickShape(BriefSections.LIVE, it) },
+                                    )
+                                }
+                                if (provider != null) {
+                                    val declared = remember { settings.getIslandProviderCardShapes(provider.packageName) }
+                                    CardShapePicker(
+                                        selected = shapes[provider.packageName]
+                                            ?: if (declared == setOf(IslandCardShape.SQUARE)) IslandCardShape.SQUARE else IslandCardShape.WIDE,
+                                        onSelected = { pickShape(provider.packageName, it) },
                                     )
                                 }
                                 IconButton(modifier = Modifier.draggableHandle(), onClick = {}) {
@@ -316,7 +343,30 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                             settings.setIslandBriefHiddenSections(hidden)
                         }
                         Box(Modifier.alpha(if (below) 0.45f else 1f)) {
-                            if (live) {
+                            if (provider != null) {
+                                val shapeIcon = if (id in squares) R.drawable.rounded_check_box_outline_blank_24 else R.drawable.rounded_crop_16_9_24
+                                val status: (@Composable () -> Unit)? = if (editing) {
+                                    null
+                                } else {
+                                    {
+                                        Icon(
+                                            painter = painterResource(shapeIcon),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                CompositionLocalProvider(LocalIconToggleStatus provides status) {
+                                    IconToggleItem(
+                                        leadingIcon = ProviderAppIcon(provider.packageName),
+                                        title = provider.label,
+                                        isChecked = id !in hidden,
+                                        onCheckedChange = onChecked,
+                                        dragHandle = handle.takeIf { editing },
+                                    )
+                                }
+                            } else if (live) {
                                 val shapeIcon = if (id in squares) R.drawable.rounded_check_box_outline_blank_24 else R.drawable.rounded_crop_16_9_24
                                 val status: (@Composable () -> Unit)? = if (editing) {
                                     null
@@ -362,7 +412,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                 editing = true
             },
             onSave = { commit() },
-            onReset = { working = BriefSections.grouped(BriefSections.ordered(emptyList(), emptyList()), squares) + HIDE_LINE },
+            onReset = { working = BriefSections.grouped(BriefSections.ordered(emptyList(), packages), squares) + HIDE_LINE },
         )
     }
 }

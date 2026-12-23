@@ -8,6 +8,7 @@ WHAT IT SHOWS
 • Upcoming calendar events and alarms
 • Time, battery and connected Bluetooth devices
 • Network, sound mode, flashlight and other device changes
+• Content from apps that support Island, such as Overcast and AirSync
 
 MAKE IT YOURS
 • Adjust its size and position to fit your camera

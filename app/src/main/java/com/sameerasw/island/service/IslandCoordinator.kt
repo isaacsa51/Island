@@ -59,6 +59,7 @@ import com.sameerasw.island.model.SideBubble
 import com.sameerasw.island.model.SideBubblePriority
 import com.sameerasw.island.model.StackIcon
 import com.sameerasw.island.model.IslandShade
+import com.sameerasw.island.remote.RemoteProvidersPlugin
 import com.sameerasw.island.ui.IslandShadeLayer
 import com.sameerasw.island.ui.IslandSurfaceBridge
 import androidx.compose.runtime.Composable
@@ -177,6 +178,7 @@ class IslandCoordinator(
         StarlinkPlugin(),
         DevicesPlugin(),
         BriefPlugin(),
+        RemoteProvidersPlugin(),
     )
 
     private var scope: CoroutineScope? = null
@@ -391,6 +393,11 @@ class IslandCoordinator(
                 settings.isIslandBriefEnabled() -> expandBrief()
             }
         }
+    }
+
+    fun onBridgeChanged() {
+        updateState()
+        mainHandler.post { if (running) plugins.filterIsInstance<RemoteProvidersPlugin>().forEach { it.onBridgeChanged() } }
     }
 
     fun updateState() {

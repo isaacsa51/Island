@@ -433,4 +433,21 @@
     <string name="duo_action_long_press_title">長押し</string>
     <string name="duo_action_none">None</string>
     <string name="bridge_import_title">Import from Essentials</string>
+    <string name="island_attachments_info">接続されたアプリが、展開されたアイランドの下に添付された図形内に、メディアプレーヤーの下に同期された歌詞などの追加コンテンツを表示できるようにします。すべてのアプリの添付ファイルを非表示にするには、これをオフにします。また、アイランドオプションで個々のアプリの添付ファイルをオフにすることもできます。</string>
+    <string name="island_attachments_title">アプリのアタッチメントを許可</string>
+    <string name="island_provider_attachments_title">アタッチメントを許可</string>
+    <string name="island_provider_cap_open">Open %1$s from the island</string>
+    <string name="island_provider_cap_show">Show %1$s on the island</string>
+    <string name="island_provider_cap_views">Display its own views there</string>
+    <string name="island_provider_chip_title">Show as a chip</string>
+    <string name="island_provider_deny">Deny</string>
+    <string name="island_provider_detail_key">Signing key</string>
+    <string name="island_provider_pair_failed">Couldn\'t connect to the app</string>
+    <string name="island_provider_pair_refused">This app doesn\'t trust this version of Island</string>
+    <string name="island_provider_pair_subtitle">%1$s wants to show its content on your island.</string>
+    <string name="island_provider_pair_title">Allow %1$s on the island?</string>
+    <string name="island_providers_new">新着</string>
+    <string name="island_providers_title">Island アプリ</string>
+    <string name="island_section_attachments">アタッチメント</string>
+    <string name="island_show_on_update_title">アップデート時に定期的に表示</string>
 </resources>

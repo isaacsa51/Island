@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.model.IslandPriorityEntries
+import com.sameerasw.island.remote.ProviderDiscovery
+import com.sameerasw.island.remote.ProviderPriorities
+import com.sameerasw.island.remote.ProviderTrustStore
 import com.sameerasw.island.state.IslandItemsState
 import com.sameerasw.island.state.IslandPresence
 import com.sameerasw.island.ui.components.TranslatableText
@@ -47,6 +51,7 @@ import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandAlarmOptionsBottomSheet
+import com.sameerasw.island.ui.features.display.sheets.IslandAppOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandBatteryOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandCallOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandDevicesBatteryBottomSheet
@@ -78,7 +83,12 @@ fun IslandSettingsUI(
     val prioritySettings = remember { IslandSettings(context) }
     var reorderMode by remember { mutableStateOf(false) }
     var savedRaw by remember { mutableStateOf(prioritySettings.getIslandPriorityOrder().orEmpty()) }
-    val savedOrder = remember(savedRaw) { IslandPriorityEntries.normalize(savedRaw) - ESSENTIALS_ONLY_ENTRIES }
+    var providerVersion by remember { mutableIntStateOf(0) }
+    var providerOptionsFor by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val providerEntries = remember(providerVersion) { ProviderPriorities.entries(context, prioritySettings) }
+    val savedOrder = remember(savedRaw, providerEntries) {
+        IslandPriorityEntries.normalize(savedRaw, providerEntries) - ESSENTIALS_ONLY_ENTRIES
+    }
     var entryOptionsFor by remember { mutableStateOf<String?>(null) }
     var workingOrder by remember { mutableStateOf(savedOrder) }
     var savedHidden by remember { mutableStateOf(prioritySettings.getIslandHiddenEntries()) }
@@ -101,6 +111,10 @@ fun IslandSettingsUI(
             "device_state" -> viewModel.setIslandShowDeviceState(enabled)
             "starlink" -> viewModel.setIslandShowStarlink(enabled)
             "devices" -> viewModel.setIslandShowDevices(enabled)
+            else -> if (IslandPriorityEntries.isProvider(id)) {
+                ProviderTrustStore(prioritySettings).setHiddenFromIsland(IslandPriorityEntries.providerPackage(id), !enabled)
+                providerVersion++
+            }
         }
     }
     val requestFor: (String, IslandPermission) -> Unit = { id, permission ->
@@ -468,11 +482,29 @@ fun IslandSettingsUI(
                         },
                         onSettingsClick = { showDevicesBatterySheet = true },
                     )
+                    else -> if (IslandPriorityEntries.isProvider(entryId)) {
+                        val packageName = IslandPriorityEntries.providerPackage(entryId)
+                        val provider = remember(packageName, providerVersion) { ProviderDiscovery.find(context, packageName) }
+                        if (provider != null) {
+                            IconToggleItem(
+                                dragHandle = handle,
+                                leadingIcon = ProviderAppIcon(provider.packageName),
+                                title = provider.label,
+                                isChecked = !ProviderTrustStore(prioritySettings).isHiddenFromIsland(packageName),
+                                onCheckedChange = { checked ->
+                                    HapticUtil.performVirtualKeyHaptic(view)
+                                    ProviderTrustStore(prioritySettings).setHiddenFromIsland(packageName, !checked)
+                                    providerVersion++
+                                },
+                                onSettingsClick = { providerOptionsFor = provider.packageName to provider.label },
+                            )
+                        }
+                    }
                 }
             }
             val presenceMap by IslandItemsState.presence.collectAsState()
             val renderEntry: @Composable (String, (@Composable () -> Unit)?) -> Unit = { entryId, handle ->
-                val groups = if (entryId == "calls") setOf("call") else IslandPriorityEntries.all.firstOrNull { it.id == entryId }?.pluginIds.orEmpty()
+                val groups = if (entryId == "calls") setOf("call") else IslandPriorityEntries.entries(providerEntries).firstOrNull { it.id == entryId }?.pluginIds.orEmpty()
                 val presence = groups.mapNotNull { presenceMap[it] }.let { found ->
                     found.firstOrNull { it == IslandPresence.Shown } ?: found.firstOrNull()
                 }
@@ -550,17 +582,19 @@ fun IslandSettingsUI(
                 (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
                 (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
                 prioritySettings.setIslandHiddenEntries(hidden)
-                prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder - ESSENTIALS_ONLY_ENTRIES })
+                prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) - ESSENTIALS_ONLY_ENTRIES })
                 savedRaw = order
                 savedHidden = hidden
                 reorderMode = false
             },
             onReset = {
-                val default = IslandPriorityEntries.defaultOrder - ESSENTIALS_ONLY_ENTRIES
+                val default = IslandPriorityEntries.defaultOrder(providerEntries) - ESSENTIALS_ONLY_ENTRIES
                 val hidden = IslandSettings.DEFAULT_ISLAND_HIDDEN_ENTRIES
                 workingOrder = default.filter { it !in hidden } + IslandPriorityEntries.HIDE_LINE + default.filter { it in hidden }
             },
         )
+
+        IslandProvidersSection(onChanged = { providerVersion++ })
 
         Spacer(modifier = Modifier.height(32.dp))
     }
@@ -592,6 +626,10 @@ fun IslandSettingsUI(
 
     if (showSignalOptionsSheet) {
         IslandSignalOptionsBottomSheet(onDismissRequest = { showSignalOptionsSheet = false })
+    }
+
+    providerOptionsFor?.let { (packageName, label) ->
+        IslandAppOptionsBottomSheet(packageName = packageName, label = label, onDismissRequest = { providerOptionsFor = null })
     }
 
     entryOptionsFor?.let { entryId ->

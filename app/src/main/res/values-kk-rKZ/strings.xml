@@ -561,4 +561,21 @@
     <string name="duo_action_long_press_title">Ұзақ ұстау</string>
     <string name="duo_action_none">Жоқ</string>
     <string name="bridge_import_title">Import from Essentials</string>
+    <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
+    <string name="island_attachments_title">Allow app attachments</string>
+    <string name="island_provider_attachments_title">Allow attachments</string>
+    <string name="island_provider_cap_open">Аралдан %1$s ашыңыз</string>
+    <string name="island_provider_cap_show">Аралда %1$s көрсетіңіз</string>
+    <string name="island_provider_cap_views">Онда өз көзқарастарын көрсетіңіз</string>
+    <string name="island_provider_chip_title">Шағын белгі түрінде көрсету</string>
+    <string name="island_provider_deny">Бас тарту</string>
+    <string name="island_provider_detail_key">Қол қою кілті</string>
+    <string name="island_provider_pair_failed">Қолданбаға\'қосылу мүмкін болмады</string>
+    <string name="island_provider_pair_refused">Бұл қолданба Island бағдарламасының осы нұсқасына сенбейді</string>
+    <string name="island_provider_pair_subtitle">%1$s оның мазмұнын сіздің аралыңызда көрсеткісі келеді.</string>
+    <string name="island_provider_pair_title">Аралда %1$s рұқсат бересіз бе?</string>
+    <string name="island_providers_new">Жаңа</string>
+    <string name="island_providers_title">Арал қолданбалары</string>
+    <string name="island_section_attachments">Attachments</string>
+    <string name="island_show_on_update_title">Жаңартылғанда мезгіл-мезгіл көрсету</string>
 </resources>

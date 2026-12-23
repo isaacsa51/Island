@@ -18,6 +18,9 @@
         tools:ignore="ProtectedPermissions" />
 
     <queries>
+        <intent>
+            <action android:name="com.sameerasw.island.PROVIDER" />
+        </intent>
         <package android:name="com.sameerasw.essentials" />
         <package android:name="com.sameerasw.essentials.debug" />
         <intent>

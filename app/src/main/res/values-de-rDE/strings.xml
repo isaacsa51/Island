@@ -230,4 +230,21 @@
     <string name="duo_action_long_press_title">Long press</string>
     <string name="duo_action_none">None</string>
     <string name="bridge_import_title">Import from Essentials</string>
+    <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
+    <string name="island_attachments_title">Allow app attachments</string>
+    <string name="island_provider_attachments_title">Allow attachments</string>
+    <string name="island_provider_cap_open">Open %1$s from the island</string>
+    <string name="island_provider_cap_show">Show %1$s on the island</string>
+    <string name="island_provider_cap_views">Display its own views there</string>
+    <string name="island_provider_chip_title">Show as a chip</string>
+    <string name="island_provider_deny">Deny</string>
+    <string name="island_provider_detail_key">Signing key</string>
+    <string name="island_provider_pair_failed">Couldn\'t connect to the app</string>
+    <string name="island_provider_pair_refused">This app doesn\'t trust this version of Island</string>
+    <string name="island_provider_pair_subtitle">%1$s wants to show its content on your island.</string>
+    <string name="island_provider_pair_title">Allow %1$s on the island?</string>
+    <string name="island_providers_new">Neu</string>
+    <string name="island_providers_title">Island apps</string>
+    <string name="island_section_attachments">Attachments</string>
+    <string name="island_show_on_update_title">Periodically show on updates</string>
 </resources>

@@ -137,7 +137,7 @@ class IslandAccessibilityService : AccessibilityService() {
     }
 
     fun onBridgeChanged() {
-        coordinator?.updateState()
+        coordinator?.onBridgeChanged()
     }
 
     private fun reportState() = EssentialsBridge.reportState(
