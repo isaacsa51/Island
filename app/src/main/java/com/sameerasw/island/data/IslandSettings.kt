@@ -12,6 +12,7 @@ import com.sameerasw.island.BuildConfig
 import com.sameerasw.island.bridge.SystemBridge
 import com.sameerasw.island.data.config.ConfigError
 import com.sameerasw.island.data.config.ConfigReadResult
+import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.data.config.IslandConfigFile
 import com.sameerasw.island.domain.model.AppSelection
 import com.sameerasw.island.domain.model.NetworkType
@@ -1663,18 +1664,15 @@ class IslandSettings(
 
     fun exportJson(): String = IslandConfigFile.write(prefs.all, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
-    fun importJson(json: String): ConfigError? {
+    fun importJson(json: String, groups: Set<ImportGroup>? = null): ConfigError? {
         val config = when (val result = IslandConfigFile.read(json)) {
             is ConfigReadResult.Failure -> return result.error
             is ConfigReadResult.Success -> result
         }
+        val changes = IslandConfigFile.changes(config, prefs.all.keys.toSet(), groups)
         val editor = prefs.edit()
-        if (config.replacesAll) {
-            prefs.all.keys
-                .filter { IslandConfigFile.isPortable(it) && it != KEY_ISLAND_ENABLED && it !in config.values }
-                .forEach(editor::remove)
-        }
-        config.values.forEach { (key, value) ->
+        changes.removed.forEach(editor::remove)
+        changes.values.forEach { (key, value) ->
             when (value) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)

@@ -10,8 +10,16 @@ import java.time.temporal.ChronoUnit
 
 enum class ConfigError { INVALID, WRONG_FEATURE, NEWER_SCHEMA, EMPTY }
 
+class ConfigChanges(val values: Map<String, Any>, val removed: Set<String>)
+
 sealed interface ConfigReadResult {
-    data class Success(val values: Map<String, Any>, val replacesAll: Boolean) : ConfigReadResult
+    data class Success(
+        val values: Map<String, Any>,
+        val replacesAll: Boolean,
+        val fromEssentials: Boolean = false,
+    ) : ConfigReadResult {
+        val groups: List<ImportGroup> get() = values.keys.mapTo(HashSet()) { ImportGroup.of(it).first() }.sorted()
+    }
 
     data class Failure(val error: ConfigError) : ConfigReadResult
 }
@@ -72,9 +80,28 @@ object IslandConfigFile {
             ?: return ConfigReadResult.Failure(ConfigError.INVALID)
         root.section(IslandSettings.PREFS_NAME)?.let { return backup(it, ::isPortable) }
         root.section(ESSENTIALS_SECTION)?.let { section ->
-            return backup(section) { it !in switches && acceptsFromEssentials(it) }
+            return when (val result = backup(section) { it !in switches && acceptsFromEssentials(it) }) {
+                is ConfigReadResult.Success -> result.copy(fromEssentials = true)
+                is ConfigReadResult.Failure -> result
+            }
         }
         return shared(root)
+    }
+
+    // What importing changes. Only the chosen features are touched, and all of them when groups is null
+    fun changes(config: ConfigReadResult.Success, current: Set<String>, groups: Set<ImportGroup>?): ConfigChanges {
+        fun chosen(key: String) = groups == null || ImportGroup.of(key).any { it in groups }
+        val values = config.values.filterKeys(::chosen)
+        val removed: Set<String> = if (!config.replacesAll) {
+            emptySet()
+        } else {
+            current.filterTo(HashSet()) { key ->
+                // Settings Essentials doesn't have can't be missing from its file
+                key !in values && key !in switches && chosen(key) && if (config.fromEssentials) acceptsFromEssentials(key) else isPortable(key)
+            }
+        }
+        val showDuo = config.fromEssentials && ImportGroup.DUO in config.groups && (groups == null || ImportGroup.DUO in groups)
+        return ConfigChanges(if (showDuo) values + (IslandSettings.KEY_SHOW_DUO to true) else values, removed)
     }
 
     private fun backup(section: JsonObject, accepts: (String) -> Boolean): ConfigReadResult {

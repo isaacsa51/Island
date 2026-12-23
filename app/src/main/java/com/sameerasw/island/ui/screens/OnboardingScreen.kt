@@ -1,6 +1,9 @@
 package com.sameerasw.island.ui.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,8 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,11 +41,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.BridgeState
+import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.ui.core.sheets.ImportSettingsSheet
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-private val STEPS = listOf(null, IslandPermission.ACCESSIBILITY, IslandPermission.NOTIFICATIONS)
+private enum class SetupStep(val permission: IslandPermission? = null) {
+    WELCOME,
+    ESSENTIALS,
+    ACCESSIBILITY(IslandPermission.ACCESSIBILITY),
+    NOTIFICATIONS(IslandPermission.NOTIFICATIONS),
+    ;
+
+    val title: Int get() = permission?.title ?: if (this == ESSENTIALS) R.string.setup_essentials_title else R.string.setup_welcome_title
+    val text: Int get() = permission?.reason ?: if (this == ESSENTIALS) R.string.setup_essentials_text else R.string.setup_welcome_text
+}
 
 @Composable
 fun OnboardingScreen(
@@ -50,19 +71,54 @@ fun OnboardingScreen(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
-    var step by rememberSaveable { mutableIntStateOf(0) }
-    val current = STEPS[step]
-    val granted = current != null && viewModel.has(current)
+    val scope = rememberCoroutineScope()
+    val bridge by EssentialsBridge.status.collectAsState()
+    var step by rememberSaveable { mutableStateOf(SetupStep.WELCOME) }
+    var pendingImport by remember { mutableStateOf<String?>(null) }
+    val permission = step.permission
+    val granted = permission != null && viewModel.has(permission)
+    val connected = bridge.state == BridgeState.CONNECTED
 
-    val next: () -> Unit = { if (step == STEPS.lastIndex) onFinish() else step += 1 }
+    val next: () -> Unit = {
+        // Only offered when a version of Essentials that can connect is installed
+        val following = SetupStep.entries.drop(step.ordinal + 1)
+            .firstOrNull { it != SetupStep.ESSENTIALS || bridge.state != BridgeState.UNAVAILABLE }
+        if (following == null) onFinish() else step = following
+    }
+    val approval = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { EssentialsBridge.connect() }
+
+    val onPrimary: () -> Unit = {
+        when {
+            permission != null -> permission.openSettings(context)
+            step == SetupStep.WELCOME -> next()
+            connected -> scope.launch {
+                val json = withContext(Dispatchers.IO) { EssentialsBridge.exportConfig() }
+                if (json == null) {
+                    Toast.makeText(context, R.string.settings_config_import_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    pendingImport = json
+                }
+            }
+            else -> EssentialsBridge.approvalIntent()?.let { runCatching { approval.launch(it) } }
+        }
+    }
 
     LaunchedEffect(step, granted) {
         if (granted) {
-            if (current == IslandPermission.ACCESSIBILITY) viewModel.enableIsland()
+            if (step == SetupStep.ACCESSIBILITY) viewModel.enableIsland()
             next()
         }
     }
-    BackHandler(enabled = step > 0) { step = 0 }
+    BackHandler(enabled = step != SetupStep.WELCOME) { step = SetupStep.WELCOME }
+
+    pendingImport?.let { json ->
+        ImportSettingsSheet(
+            json = json,
+            viewModel = viewModel,
+            onImported = next,
+            onDismissRequest = { pendingImport = null },
+        )
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -76,26 +132,36 @@ fun OnboardingScreen(
                 Button(
                     onClick = {
                         HapticUtil.performUIHaptic(view)
-                        if (current == null) next() else current.openSettings(context)
+                        onPrimary()
                     },
+                    enabled = step != SetupStep.ESSENTIALS || bridge.state != BridgeState.CONNECTING,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(if (current == null) R.string.action_get_started else R.string.island_provider_allow))
+                    Text(
+                        stringResource(
+                            when {
+                                step == SetupStep.WELCOME -> R.string.action_get_started
+                                step == SetupStep.ESSENTIALS && connected -> R.string.bridge_import_title
+                                else -> R.string.island_provider_allow
+                            },
+                        ),
+                    )
                 }
-                if (current != null) {
+                if (step != SetupStep.WELCOME) {
                     TextButton(
                         onClick = {
                             HapticUtil.performUIHaptic(view)
                             next()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.mode_confirm_decline)) }
+                    ) {
+                        Text(stringResource(if (step == SetupStep.ESSENTIALS && connected) R.string.setup_continue else R.string.mode_confirm_decline))
+                    }
                 }
             }
         },
     ) { padding ->
-        AnimatedContent(targetState = step, modifier = Modifier.padding(padding), label = "onboarding") { index ->
-            val permission = STEPS[index]
+        AnimatedContent(targetState = step, modifier = Modifier.padding(padding), label = "onboarding") { shown ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -104,7 +170,7 @@ fun OnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
             ) {
-                if (permission == null) {
+                if (shown == SetupStep.WELCOME) {
                     Icon(
                         painter = painterResource(R.drawable.ic_island_24),
                         contentDescription = null,
@@ -116,22 +182,22 @@ fun OnboardingScreen(
                     )
                 } else {
                     Icon(
-                        painter = painterResource(permission.icon),
+                        painter = painterResource(shown.permission?.icon ?: R.drawable.essentials_logo_24),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(72.dp),
                     )
                 }
                 Text(
-                    text = stringResource(permission?.title ?: R.string.setup_welcome_title),
+                    text = stringResource(shown.title),
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = stringResource(permission?.reason ?: R.string.setup_welcome_text),
+                    text = stringResource(shown.text),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = if (permission == null) TextAlign.Center else TextAlign.Start,
+                    textAlign = if (shown.permission == null) TextAlign.Center else TextAlign.Start,
                 )
             }
         }

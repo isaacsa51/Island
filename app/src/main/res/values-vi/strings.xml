@@ -498,4 +498,7 @@
     <string name="duo_action_tap_title">Chạm một lần</string>
     <string name="duo_action_double_tap_title">Chạm hai lần</string>
     <string name="duo_action_swipe_down_title">Vuốt xuống dưới</string>
+    <string name="setup_essentials_title">Connect to Essentials</string>
+    <string name="setup_essentials_text">Essentials is on this phone. Once connected, Island can hide status bar icons, run your custom actions and bring over your settings.</string>
+    <string name="setup_continue">Continue</string>
 </resources>

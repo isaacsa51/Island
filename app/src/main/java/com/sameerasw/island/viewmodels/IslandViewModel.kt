@@ -19,6 +19,7 @@ import com.sameerasw.island.R
 import com.sameerasw.island.data.CalendarRepository
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.data.config.ConfigError
+import com.sameerasw.island.data.config.ImportGroup
 import com.sameerasw.island.domain.model.AppSelection
 import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.model.QueueOverflow
@@ -457,7 +458,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
 
     fun exportJson(): String = settings.exportJson()
 
-    fun importJson(json: String): ConfigError? = settings.importJson(json).also { if (it == null) reload() }
+    fun importJson(json: String, groups: Set<ImportGroup>?): ConfigError? = settings.importJson(json, groups).also { if (it == null) reload() }
 
     fun triggerIslandPreview() = IslandLink.preview()
 
