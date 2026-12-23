@@ -1,0 +1,195 @@
+package com.sameerasw.island.ui.modifiers
+
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.isActive
+import org.intellij.lang.annotations.Language
+import kotlin.math.abs
+
+@Language("AGSL")
+private const val DIRECTIONAL_BLUR_AGSL = """
+    uniform shader composable;
+    uniform float2 resolution;
+    uniform float scrollVelocity;
+    uniform float isHorizontal;
+
+    half4 main(float2 fragCoord) {
+        const int SAMPLES = 10;
+        half4 color = half4(0.0);
+        float totalWeight = 0.0;
+        float blurMagnitude = clamp(scrollVelocity * 22.0, -60.0, 60.0);
+
+        for (int i = 0; i < SAMPLES; i++) {
+            float offset = (float(i) / float(SAMPLES - 1) - 0.5) * blurMagnitude;
+    
+            float2 sampleCoord;
+            if (isHorizontal > 0.5) {
+                float clampedX = clamp(fragCoord.x + offset, 0.0, resolution.x);
+                sampleCoord = float2(clampedX, fragCoord.y);
+            } else {
+                float clampedY = clamp(fragCoord.y + offset, 0.0, resolution.y);
+                sampleCoord = float2(fragCoord.x, clampedY);
+            }
+            float weight = 1.0 - abs(offset / (abs(blurMagnitude) + 0.001)) * 0.5;
+    
+            color += composable.eval(sampleCoord) * weight;
+            totalWeight += weight;
+        }
+
+        return color / totalWeight;
+    }
+"""
+
+fun Modifier.scrollMotionBlur(
+    scrollState: ScrollState,
+    enabled: Boolean = true,
+    isHorizontal: Boolean = false,
+): Modifier = composed {
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        return@composed Modifier
+    }
+
+    val animatedVelocity = remember { Animatable(0f) }
+
+    LaunchedEffect(scrollState) {
+        var prevValue = scrollState.value
+        var prevTimeNanos = 0L
+
+        while (isActive) {
+            var newVelocityToSnap = 0f
+            withFrameNanos { frameTimeNanos ->
+                val currentValue = scrollState.value
+                if (prevTimeNanos != 0L) {
+                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
+                    if (dtMs in 1f..100f) {
+                        val delta = (currentValue - prevValue).toFloat()
+                        val targetVelocity = (delta / dtMs).coerceIn(-3f, 3f)
+                        if (abs(delta) > 0.1f && scrollState.isScrollInProgress) {
+                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
+                        } else {
+                            val decayed = animatedVelocity.value * 0.45f
+                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
+                        }
+                    } else {
+                        newVelocityToSnap = 0f
+                    }
+                }
+                prevValue = currentValue
+                prevTimeNanos = frameTimeNanos
+            }
+            animatedVelocity.snapTo(newVelocityToSnap)
+        }
+    }
+
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (!scrollState.isScrollInProgress) {
+            animatedVelocity.animateTo(0f, animationSpec = tween(60))
+        }
+    }
+
+    Api33ScrollBlur.applyScrollMotionBlur(
+        modifier = Modifier,
+        animatedVelocity = animatedVelocity,
+        isHorizontal = isHorizontal,
+    )
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private object Api33ScrollBlur {
+    @Composable
+    fun applyScrollMotionBlur(
+        modifier: Modifier,
+        animatedVelocity: Animatable<Float, *>,
+        isHorizontal: Boolean,
+    ): Modifier {
+        val shader = remember { RuntimeShader(DIRECTIONAL_BLUR_AGSL) }
+
+        return modifier.graphicsLayer {
+            val vel = animatedVelocity.value
+            if (abs(vel) > 0.05f) {
+                shader.setFloatUniform("resolution", size.width, size.height)
+                shader.setFloatUniform("scrollVelocity", vel)
+                shader.setFloatUniform("isHorizontal", if (isHorizontal) 1.0f else 0.0f)
+
+                renderEffect = RenderEffect
+                    .createRuntimeShaderEffect(shader, "composable")
+                    .asComposeRenderEffect()
+            } else {
+                renderEffect = null
+            }
+        }
+    }
+}
+
+fun Modifier.scrollMotionBlur(
+    pagerState: PagerState,
+    enabled: Boolean = true,
+): Modifier = composed {
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        return@composed Modifier
+    }
+
+    val animatedVelocity = remember { Animatable(0f) }
+
+    LaunchedEffect(pagerState) {
+        var prevPage = pagerState.currentPage
+        var prevFraction = pagerState.currentPageOffsetFraction
+        var prevTimeNanos = 0L
+
+        while (isActive) {
+            var newVelocityToSnap = 0f
+            withFrameNanos { frameTimeNanos ->
+                val currentPage = pagerState.currentPage
+                val currentFraction = pagerState.currentPageOffsetFraction
+                if (prevTimeNanos != 0L) {
+                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
+                    if (dtMs in 1f..100f) {
+                        val totalPos = currentPage + currentFraction
+                        val prevPos = prevPage + prevFraction
+                        val delta = (totalPos - prevPos) * 400f
+                        val targetVelocity = (delta / dtMs).coerceIn(-3f, 3f)
+                        if (abs(delta) > 0.1f && pagerState.isScrollInProgress) {
+                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
+                        } else {
+                            val decayed = animatedVelocity.value * 0.45f
+                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
+                        }
+                    } else {
+                        newVelocityToSnap = 0f
+                    }
+                }
+                prevPage = currentPage
+                prevFraction = currentFraction
+                prevTimeNanos = frameTimeNanos
+            }
+            animatedVelocity.snapTo(newVelocityToSnap)
+        }
+    }
+
+    LaunchedEffect(pagerState.isScrollInProgress) {
+        if (!pagerState.isScrollInProgress) {
+            animatedVelocity.animateTo(0f, animationSpec = tween(60))
+        }
+    }
+
+    Api33ScrollBlur.applyScrollMotionBlur(
+        modifier = Modifier,
+        animatedVelocity = animatedVelocity,
+        isHorizontal = true,
+    )
+}
+

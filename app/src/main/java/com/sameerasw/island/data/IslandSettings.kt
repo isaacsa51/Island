@@ -33,6 +33,7 @@ class IslandSettings(
 
         const val PREFS_NAME = "island_prefs"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
+        const val KEY_DEVELOPER_MODE = "developer_mode"
 
         const val KEY_FREEZE_SELECTED_APPS = "freeze_selected_apps"
         const val KEY_USE_SYSTEM_FONT = "use_system_font"

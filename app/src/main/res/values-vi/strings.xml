@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Thiết bị lân cận</string>
     <string name="settings_section_animations">Hoạt hình</string>
     <string name="action_get_started">Bắt đầu</string>
-    <string name="about_title">About</string>
     <string name="feat_flashlight_title">Đèn pin</string>
     <string name="status_glance_show_calendar_title">Sự kiện trên lịch</string>
     <string name="duo_show_media_title">Phát nhạc</string>
@@ -419,4 +418,14 @@
     <string name="island_providers_title">Ứng dụng Island</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">Gửi email</string>
+    <string name="error_no_email_app">Không có ứng dụng email nào</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Developer Options</string>
+    <string name="btn_reset_onboarding">Đặt lại quy trình hướng dẫn ban đầu</string>
+    <string name="btn_clear_search_history">Xóa lịch sử tìm kiếm</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

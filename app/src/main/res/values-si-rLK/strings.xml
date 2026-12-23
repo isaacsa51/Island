@@ -49,7 +49,6 @@
     <string name="perm_nearby_devices_title">ආසන්න උපාංග</string>
     <string name="settings_section_animations">සජීවිකරණ</string>
     <string name="action_get_started">Get Started</string>
-    <string name="about_title">About</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="island_themed_app_icons_title">Use themed app icons</string>
@@ -247,4 +246,14 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">ඊමේල් යවන්න</string>
+    <string name="error_no_email_app">ඊමේල් යෙදුමක් නොමැත</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Developer Options</string>
+    <string name="btn_reset_onboarding">Reset onboarding</string>
+    <string name="btn_clear_search_history">Clear search history</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

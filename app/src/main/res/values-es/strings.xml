@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Dispositivos cercanos</string>
     <string name="settings_section_animations">Animaciones</string>
     <string name="action_get_started">Comenzar</string>
-    <string name="about_title">Acerca de</string>
     <string name="feat_flashlight_title">Linterna</string>
     <string name="duo_battery_low_color_title">Bateria baja (&lt;20%)</string>
     <string name="duo_battery_critical_color_title">Bateria baja critica (&lt;10%)</string>
@@ -432,4 +431,14 @@
     <string name="island_providers_title">Aplicaciones con Isla</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Mostrar periodicamente en las actualizaciones</string>
+    <string name="send_email_chooser_title">Enviar correo electrónico</string>
+    <string name="error_no_email_app">No hay ninguna aplicación de correo electrónico disponible</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Opciones de desarrollador</string>
+    <string name="btn_reset_onboarding">Reiniciar inicio</string>
+    <string name="btn_clear_search_history">Borrar historial de búsqueda</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

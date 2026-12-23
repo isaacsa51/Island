@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Dispositius propers</string>
     <string name="settings_section_animations">Animacions</string>
     <string name="action_get_started">Get Started</string>
-    <string name="about_title">About</string>
     <string name="duo_show_media_title">Reproducció multimèdia</string>
     <string name="island_hide_on_shade_title">Amagar quan la barra d\'estat estigui desplegada</string>
     <string name="duo_action_horizontal_slide_title">Lliscament horitzontal</string>
@@ -271,4 +270,14 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">Enviar correu electrònic</string>
+    <string name="error_no_email_app">No hi ha cap aplicació de correu electrònic disponible</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Developer Options</string>
+    <string name="btn_reset_onboarding">Reset onboarding</string>
+    <string name="btn_clear_search_history">Clear search history</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

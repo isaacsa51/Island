@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">付近のデバイス</string>
     <string name="settings_section_animations">アニメーション</string>
     <string name="action_get_started">はじめる</string>
-    <string name="about_title">概要</string>
     <string name="feat_flashlight_title">フラッシュライト</string>
     <string name="duo_battery_low_color_title">電池残量低下 (&lt;20%)</string>
     <string name="duo_battery_critical_color_title">バッテリー残量が極めて少ない (&lt;10%)</string>
@@ -449,4 +448,14 @@
     <string name="island_providers_title">Island アプリ</string>
     <string name="island_section_attachments">アタッチメント</string>
     <string name="island_show_on_update_title">アップデート時に定期的に表示</string>
+    <string name="send_email_chooser_title">メールを送る</string>
+    <string name="error_no_email_app">メールアプリがありません</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">開発者向けオプション</string>
+    <string name="btn_reset_onboarding">オンボーディングをリセット</string>
+    <string name="btn_clear_search_history">検索履歴を削除</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

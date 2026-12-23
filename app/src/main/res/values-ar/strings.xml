@@ -50,7 +50,6 @@
     <string name="perm_nearby_devices_title">الأجهزة القريبة</string>
     <string name="settings_section_animations">الحركات</string>
     <string name="action_get_started">ابدأ</string>
-    <string name="about_title">حول</string>
     <string name="status_glance_show_calendar_title">أحداث التقويم</string>
     <string name="status_glance_calendar_timeframe_title">عرض الأحداث القادمة في</string>
     <string name="duo_show_media_title">تشغيل الوسائط</string>
@@ -566,4 +565,14 @@
     <string name="island_providers_title">تطبيقات الجزيرة</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">الإظهار دوريًا عند التحديثات</string>
+    <string name="send_email_chooser_title">إرسال البريد الإلكتروني</string>
+    <string name="error_no_email_app">لا يتوفر تطبيق بريد إلكتروني</string>
+    <string name="developer_options_enabled_toast">تم تفعيل خيارات المطوّر</string>
+    <string name="developer_options_disabled_toast">تم تعطيل خيارات المطوّر</string>
+    <string name="label_developer_options">خيارات المطوّر</string>
+    <string name="btn_reset_onboarding">إعادة تعيين التهيئة</string>
+    <string name="btn_clear_search_history">مسح سجل البحث</string>
+    <string name="toast_search_history_cleared">تم مسح سجل البحث</string>
+    <string name="content_desc_developer_avatar">صورة المطوّر</string>
+    <string name="tab_plugins">الإضافات</string>
 </resources>

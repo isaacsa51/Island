@@ -27,6 +27,7 @@ object IslandConfigFile {
 
     private val deviceState = setOf(
         IslandSettings.KEY_ONBOARDING_DONE,
+        IslandSettings.KEY_DEVELOPER_MODE,
         IslandSettings.KEY_MAC_BATTERY_LEVEL,
         IslandSettings.KEY_MAC_BATTERY_IS_CHARGING,
         IslandSettings.KEY_AIRSYNC_MAC_CONNECTED,

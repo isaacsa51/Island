@@ -51,6 +51,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isDuoBatteryCriticalColorEnabled = mutableStateOf(true)
     val duoBatteryCriticalColor = mutableStateOf("#F44336")
     val isIslandEnabled = mutableStateOf(false)
+    val isOnboardingDone = mutableStateOf(settings.isOnboardingDone())
+    val isDeveloperModeEnabled = mutableStateOf(settings.getBoolean(IslandSettings.KEY_DEVELOPER_MODE, false))
     val isIslandAutoDetect = mutableStateOf(true)
     val isIslandOrientationProfiles = mutableStateOf(false)
     val isIslandHiddenInCurrentOrientation = mutableStateOf(false)
@@ -440,9 +442,21 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         setIslandEnabled(true)
     }
 
-    fun isOnboardingDone(): Boolean = settings.isOnboardingDone()
+    fun finishOnboarding() = setOnboardingDone(true)
 
-    fun finishOnboarding() = settings.setOnboardingDone(true)
+    fun resetOnboarding() = setOnboardingDone(false)
+
+    private fun setOnboardingDone(done: Boolean) {
+        isOnboardingDone.value = done
+        settings.setOnboardingDone(done)
+    }
+
+    fun setDeveloperModeEnabled(enabled: Boolean) {
+        isDeveloperModeEnabled.value = enabled
+        settings.putBoolean(IslandSettings.KEY_DEVELOPER_MODE, enabled)
+    }
+
+    fun clearRecentApps() = settings.putString(IslandSettings.KEY_ISLAND_BRIEF_RECENT_APPS, null)
 
     fun exportJson(): String = settings.exportJson()
 

@@ -99,6 +99,28 @@ fun IconToggleItem(
         }
     }
 
+    val pastel = LocalPastelIcons.current
+    val leading: (@Composable () -> Unit)? = when {
+        leadingIcon != null && pastel -> {
+            { Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { leadingIcon() } }
+        }
+        leadingIcon != null -> leadingIcon
+        finalIconRes == 0 -> null
+        pastel -> {
+            { PastelIcon(finalIconRes, contentDescription = title) }
+        }
+        else -> {
+            {
+                Icon(
+                    painter = painterResource(id = finalIconRes),
+                    contentDescription = title,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+
     Box(modifier = modifier.fillMaxWidth()) {
         if (showToggle) {
             if (onClick != null) {
@@ -115,21 +137,7 @@ fun IconToggleItem(
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    leadingContent =
-                        if (leadingIcon != null) {
-                            leadingIcon
-                        } else if (finalIconRes != 0) {
-                            {
-                                Icon(
-                                    painter = painterResource(id = finalIconRes),
-                                    contentDescription = title,
-                                    modifier = Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        } else {
-                            null
-                        },
+                    leadingContent = leading,
                     supportingContent =
                         if (finalDescription != null) {
                             {
@@ -221,21 +229,7 @@ fun IconToggleItem(
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    leadingContent =
-                        if (leadingIcon != null) {
-                            leadingIcon
-                        } else if (finalIconRes != 0) {
-                            {
-                                Icon(
-                                    painter = painterResource(id = finalIconRes),
-                                    contentDescription = title,
-                                    modifier = Modifier.size(24.dp),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        } else {
-                            null
-                        },
+                    leadingContent = leading,
                     supportingContent =
                         if (finalDescription != null) {
                             {
@@ -335,21 +329,7 @@ fun IconToggleItem(
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                leadingContent =
-                    if (leadingIcon != null) {
-                            leadingIcon
-                        } else if (finalIconRes != 0) {
-                        {
-                            Icon(
-                                painter = painterResource(id = finalIconRes),
-                                contentDescription = title,
-                                modifier = Modifier.size(24.dp),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    } else {
-                        null
-                    },
+                leadingContent = leading,
                 supportingContent =
                     if (finalDescription != null) {
                         {

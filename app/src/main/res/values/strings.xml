@@ -63,8 +63,6 @@
     <string name="perm_nearby_devices_title">Nearby Devices</string>
     <string name="settings_section_animations">Animations</string>
     <string name="action_get_started">Get Started</string>
-    <string name="about_title">About</string>
-    <string name="action_source_code" translatable="false">Source Code</string>
     <string name="settings_section_permissions">Permissions</string>
     <string name="perm_calendar_title">Calendar</string>
     <string name="perm_local_network_title">Local network access</string>
@@ -588,4 +586,22 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="developed_by_format" translatable="false">Developed by %1$s\nwith ❤\uFE0F from \uD83C\uDDF1\uD83C\uDDF0</string>
+    <string name="app_developer_name" translatable="false">Sameera Wijerathna</string>
+    <string name="action_website" translatable="false">Website</string>
+    <string name="action_contact" translatable="false">Contact</string>
+    <string name="action_telegram" translatable="false">Telegram</string>
+    <string name="action_licenses_and_credits" translatable="false">Licenses</string>
+    <string name="licenses_credits_title" translatable="false">Licenses &amp; Credits</string>
+    <string name="send_email_chooser_title">Send email</string>
+    <string name="error_no_email_app">No email app available</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Developer Options</string>
+    <string name="btn_reset_onboarding">Reset onboarding</string>
+    <string name="btn_clear_search_history">Clear search history</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
+    <string name="app_description" translatable="false">What\'s happening now, around your camera</string>
 </resources>

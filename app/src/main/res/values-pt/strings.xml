@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Dispositivos próximos</string>
     <string name="settings_section_animations">Animações</string>
     <string name="action_get_started">Comece</string>
-    <string name="about_title">sobre</string>
     <string name="feat_flashlight_title">Lanterna</string>
     <string name="island_title">Ilha</string>
     <string name="island_enable_title">ativar a ilha dinâmica</string>
@@ -340,4 +339,14 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">Enviar e-mail</string>
+    <string name="error_no_email_app">Nenhum aplicativo de e-mail disponível</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Opções de Desenvolvedor</string>
+    <string name="btn_reset_onboarding">Redefinir a introdução inicial</string>
+    <string name="btn_clear_search_history">Limpar o histórico de pesquisa</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

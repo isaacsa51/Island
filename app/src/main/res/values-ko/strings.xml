@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">주변 장치</string>
     <string name="settings_section_animations">애니메이션</string>
     <string name="action_get_started">시작하기</string>
-    <string name="about_title">About</string>
     <string name="feat_flashlight_title">손전등</string>
     <string name="duo_battery_low_color_title">낮은 배터리 (&lt;20%)</string>
     <string name="duo_battery_critical_color_title">매우 낮은 배터리 (&lt;10%)</string>
@@ -254,4 +253,14 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">이메일 보내기</string>
+    <string name="error_no_email_app">사용 가능한 이메일 앱이 없습니다.</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Developer Options</string>
+    <string name="btn_reset_onboarding">Reset onboarding</string>
+    <string name="btn_clear_search_history">Clear search history</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

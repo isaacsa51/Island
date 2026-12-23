@@ -50,7 +50,6 @@
     <string name="perm_nearby_devices_title">Маңайдағы құрылғылар</string>
     <string name="settings_section_animations">Анимациялар</string>
     <string name="action_get_started">Бастау</string>
-    <string name="about_title">Бұл туралы</string>
     <string name="island_calendar_compact_time_title">Ықшам уақыт</string>
     <string name="island_calendar_hide_now_title">«Қазір» жазуын жасыру</string>
     <string name="island_themed_app_icons_title">Тақырыптық белгішелер</string>
@@ -578,4 +577,14 @@
     <string name="island_providers_title">Арал қолданбалары</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Жаңартылғанда мезгіл-мезгіл көрсету</string>
+    <string name="send_email_chooser_title">Хат жіберіңіз</string>
+    <string name="error_no_email_app">Электрондық пошта қолданбасы қолжетімді емес</string>
+    <string name="developer_options_enabled_toast">Әзірлеуші параметрлері қосылды</string>
+    <string name="developer_options_disabled_toast">Әзірлеуші параметрлері өшірілді</string>
+    <string name="label_developer_options">Әзірлеуші опциялары</string>
+    <string name="btn_reset_onboarding">Қосылуды қалпына келтіріңіз</string>
+    <string name="btn_clear_search_history">Іздеу тарихын тазалау</string>
+    <string name="toast_search_history_cleared">Іздеу тарихы тазартылды</string>
+    <string name="content_desc_developer_avatar">Әзірлеуші аватары</string>
+    <string name="tab_plugins">Қондырмалар</string>
 </resources>

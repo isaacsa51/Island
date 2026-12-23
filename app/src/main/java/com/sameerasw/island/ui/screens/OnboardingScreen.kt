@@ -24,6 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -38,7 +42,12 @@ import com.sameerasw.island.viewmodels.IslandViewModel
 private val STEPS = listOf(null, IslandPermission.ACCESSIBILITY, IslandPermission.NOTIFICATIONS)
 
 @Composable
-fun OnboardingScreen(viewModel: IslandViewModel, onFinish: () -> Unit) {
+fun OnboardingScreen(
+    viewModel: IslandViewModel,
+    onLogoPlaced: (Rect) -> Unit,
+    logoAlpha: () -> Float,
+    onFinish: () -> Unit,
+) {
     val context = LocalContext.current
     val view = LocalView.current
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -95,12 +104,24 @@ fun OnboardingScreen(viewModel: IslandViewModel, onFinish: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
             ) {
-                Icon(
-                    painter = painterResource(permission?.icon ?: R.drawable.ic_island_24),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(72.dp),
-                )
+                if (permission == null) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_island_24),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(180.dp)
+                            .onGloballyPositioned { onLogoPlaced(it.boundsInWindow()) }
+                            .graphicsLayer { alpha = logoAlpha() },
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(permission.icon),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(72.dp),
+                    )
+                }
                 Text(
                     text = stringResource(permission?.title ?: R.string.setup_welcome_title),
                     style = MaterialTheme.typography.headlineMedium,

@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Устройства поблизости</string>
     <string name="settings_section_animations">Анимации</string>
     <string name="action_get_started">Начать</string>
-    <string name="about_title">Об этом</string>
     <string name="feat_flashlight_title">Фонарик</string>
     <string name="duo_show_media_title">Воспроизведение медиа</string>
     <string name="duo_action_horizontal_slide_title">Горизонтальный свайп</string>
@@ -413,4 +412,14 @@
     <string name="island_providers_title">Островные приложения</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">Отправить письмо</string>
+    <string name="error_no_email_app">Приложение электронной почты недоступно</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Параметры разработчика</string>
+    <string name="btn_reset_onboarding">Сбросить регистрацию</string>
+    <string name="btn_clear_search_history">Очистить историю поиска</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">附近设备</string>
     <string name="settings_section_animations">动画</string>
     <string name="action_get_started">開始使用</string>
-    <string name="about_title">关于</string>
     <string name="feat_flashlight_title">手电筒</string>
     <string name="island_title">灵动岛</string>
     <string name="island_enable_title">启用灵动岛</string>
@@ -328,4 +327,14 @@
     <string name="island_providers_title">Island apps</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">定期顯示更新</string>
+    <string name="send_email_chooser_title">发送邮件</string>
+    <string name="error_no_email_app">没有可用的邮件应用</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">開發人員選項</string>
+    <string name="btn_reset_onboarding">重置使用流程</string>
+    <string name="btn_clear_search_history">清除搜尋紀錄</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>

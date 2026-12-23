@@ -48,7 +48,6 @@
     <string name="perm_nearby_devices_title">Yakındaki Cihazlar</string>
     <string name="settings_section_animations">Animasyonlar</string>
     <string name="action_get_started">Başlarken</string>
-    <string name="about_title">Hakkında</string>
     <string name="feat_flashlight_title">El feneri</string>
     <string name="island_title">Ada</string>
     <string name="island_enable_title">Ada\'yı etkinleştir</string>
@@ -399,4 +398,14 @@
     <string name="island_providers_title">Ada uygulamaları</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_show_on_update_title">Periodically show on updates</string>
+    <string name="send_email_chooser_title">E-posta gönder</string>
+    <string name="error_no_email_app">E-posta uygulaması yok</string>
+    <string name="developer_options_enabled_toast">Developer options enabled</string>
+    <string name="developer_options_disabled_toast">Developer options disabled</string>
+    <string name="label_developer_options">Geliştirici Seçenekleri</string>
+    <string name="btn_reset_onboarding">Yeni kullanıcı sürecini sıfırla</string>
+    <string name="btn_clear_search_history">Arama geçmişini temizle</string>
+    <string name="toast_search_history_cleared">Search history cleared</string>
+    <string name="content_desc_developer_avatar">Developer avatar</string>
+    <string name="tab_plugins">Plugins</string>
 </resources>
