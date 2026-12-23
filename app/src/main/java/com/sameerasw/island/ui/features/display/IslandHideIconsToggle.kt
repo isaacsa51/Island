@@ -23,6 +23,7 @@ import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.ui.theme.Shapes
 import com.sameerasw.island.utils.HapticUtil
 
@@ -38,6 +39,7 @@ fun IslandHideIconsToggle() {
     IconToggleItem(
         iconRes = R.drawable.rounded_visibility_off_24,
         title = stringResource(R.string.island_hide_icons_title),
+        modifier = Modifier.link("hide_icons"),
         usesEssentials = true,
         isChecked = enabled,
         onCheckedChange = { checked ->
@@ -58,6 +60,7 @@ fun IslandHideIconsToggle() {
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .link("hidden_icons")
                     .background(MaterialTheme.colorScheme.surfaceBright, Shapes.extraSmall)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {

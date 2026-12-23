@@ -25,6 +25,7 @@ import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
 import com.sameerasw.island.ui.core.pickers.DUO_PRESET_COLORS
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -56,6 +57,7 @@ fun IslandGlowOptionsBottomSheet(
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                 ConfigSliderItem(
                     title = stringResource(R.string.island_glow_intensity_title),
+                    modifier = Modifier.link("glow_intensity"),
                     value = viewModel.islandGlowIntensity.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -70,6 +72,7 @@ fun IslandGlowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_glow_size_title),
+                    modifier = Modifier.link("glow_size"),
                     value = viewModel.islandGlowSize.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -85,6 +88,7 @@ fun IslandGlowOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_border_outline_dynamic_title),
+                    modifier = Modifier.link("border_outline_dynamic"),
                     isChecked = viewModel.isIslandGlowDynamic.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -101,6 +105,7 @@ fun IslandGlowOptionsBottomSheet(
                         selectedColorHex = viewModel.islandGlowColor.value,
                         onColorSelected = { viewModel.setIslandGlowColor(it) },
                         colors = GLOW_COLORS,
+                        modifier = Modifier.link("custom_color"),
                     )
                 }
             }

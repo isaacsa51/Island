@@ -29,6 +29,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
 import com.sameerasw.island.ui.features.display.ProviderAppIcon
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +69,7 @@ fun IslandAppOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_sync_24,
                     title = stringResource(R.string.island_show_on_update_title),
+                    modifier = Modifier.link("show_on_update"),
                     isChecked = showOnUpdate,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -79,6 +81,7 @@ fun IslandAppOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_link_24,
                         title = stringResource(R.string.island_provider_attachments_title),
+                        modifier = Modifier.link("provider_attachments"),
                         isChecked = attachments,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -90,6 +93,7 @@ fun IslandAppOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_provider_chip_title),
+                    modifier = Modifier.link("provider_chip"),
                     isChecked = chip,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -105,6 +109,7 @@ fun IslandAppOptionsBottomSheet(
                         IconToggleItem(
                             leadingIcon = ProviderAppIcon(packageName),
                             title = option.title,
+                            modifier = Modifier.link("option_${option.key}"),
                             isChecked = option.checked,
                             onCheckedChange = {
                                 HapticUtil.performVirtualKeyHaptic(view)

@@ -54,6 +54,7 @@ import com.sameerasw.island.ui.features.display.actions.HorizontalSlideModeSheet
 import com.sameerasw.island.ui.features.display.actions.horizontalSlideDescription
 import com.sameerasw.island.ui.features.display.sheets.BatteryColorOptions
 import com.sameerasw.island.ui.features.display.sheets.IslandShadowOptionsBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -170,6 +171,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_duo_24,
                 title = stringResource(R.string.duo_enable_title),
+                modifier = Modifier.link("enable"),
                 isChecked = options.flag(IslandSettings.KEY_DUO_ENABLED) && viewModel.has(IslandPermission.ACCESSIBILITY),
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -191,7 +193,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                         onItemSelected = { options.setText(IslandSettings.KEY_DUO_ISLAND_COMBINED_MODE, it) { mode -> setDuoIslandCombinedMode(mode) } },
                         labelProvider = { if (it == IslandSettings.DUO_ISLAND_COMBINED_MODE_DYNAMIC) dynamic else single },
                         title = R.string.duo_island_combine_mode_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("island_combine_mode"),
                     )
                 }
                 Reveal(combined && viewModel.isIslandBriefEnabled.value) {
@@ -268,6 +270,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                 ColorSwatchPicker(
                     selectedColorHex = options.text(IslandSettings.KEY_DUO_CUSTOM_COLOR) { getDuoCustomColor() },
                     onColorSelected = { options.setText(IslandSettings.KEY_DUO_CUSTOM_COLOR, it) { hex -> setDuoCustomColor(hex) } },
+                    modifier = Modifier.link("custom_color"),
                 )
             }
             if (IslandBridgeContract.FEATURE_ADAPTIVE_CONTRAST in bridge.features) {
@@ -308,6 +311,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
                     IconToggleItem(
                         iconRes = iconRes,
                         title = stringResource(titleRes),
+                        modifier = Modifier.link("${gesture}_action"),
                         description = if (brief) stringResource(R.string.island_brief_title) else labels[gesture] ?: stringResource(R.string.duo_action_none),
                         usesEssentials = true,
                         enabled = !brief,
@@ -322,6 +326,7 @@ private fun DuoContent(options: DuoOptions, viewModel: IslandViewModel) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_compare_arrows_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_title),
+                modifier = Modifier.link("action_horizontal_slide"),
                 description = horizontalSlideDescription(slideMode, slideTrack),
                 usesEssentials = slideMode == "brightness" ||
                     (slideMode == "sound_mode" && IslandBridgeContract.FEATURE_SOUND_MODE in bridge.features),
@@ -419,6 +424,7 @@ private fun ColumnScope.PlacementOptions(options: DuoOptions) {
         IconToggleItem(
             iconRes = R.drawable.rounded_visibility_off_24,
             title = stringResource(R.string.foldable_hide_current_orientation_title),
+            modifier = Modifier.link("foldable_hide_current_orientation"),
             isChecked = options.flag(IslandSettings.KEY_DUO_HIDE_PORTRAIT) { isDuoHiddenInCurrentOrientation() },
             onCheckedChange = {
                 HapticUtil.performVirtualKeyHaptic(view)
@@ -430,6 +436,7 @@ private fun ColumnScope.PlacementOptions(options: DuoOptions) {
     IconToggleItem(
         iconRes = R.drawable.rounded_center_focus_strong_24,
         title = stringResource(R.string.duo_auto_detect_title),
+        modifier = Modifier.link("auto_detect"),
         isChecked = autoDetect,
         onCheckedChange = {
             HapticUtil.performVirtualKeyHaptic(view)
@@ -461,6 +468,7 @@ private fun OutlineOptions(options: DuoOptions) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .link("outline_color")
                 .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
                 .padding(top = 12.dp),
         ) {
@@ -519,6 +527,7 @@ private fun DuoToggle(
     IconToggleItem(
         iconRes = iconRes,
         title = stringResource(titleRes),
+        modifier = Modifier.link(settingKey.removePrefix("duo_")),
         isChecked = available && options.flag(settingKey, default),
         usesEssentials = usesEssentials,
         enabled = enabled,
@@ -550,6 +559,7 @@ private fun DuoSlider(
     val view = LocalView.current
     ConfigSliderItem(
         title = stringResource(titleRes),
+        modifier = Modifier.link(settingKey.removePrefix("duo_")),
         value = options.level(settingKey, read),
         onValueChange = {
             HapticUtil.performUIHaptic(view)

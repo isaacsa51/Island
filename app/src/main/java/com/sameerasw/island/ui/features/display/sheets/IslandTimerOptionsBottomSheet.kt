@@ -24,6 +24,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -68,6 +69,7 @@ fun IslandTimerOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_fiber_smart_record_24,
                     title = stringResource(R.string.island_timers_show_screen_recorder_title),
+                    modifier = Modifier.link("timers_show_screen_recorder"),
                     isChecked = viewModel.isIslandTimersShowScreenRecorder.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -89,6 +91,7 @@ fun IslandTimerOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
                     title = stringResource(R.string.island_timers_filter_apps_title),
+                    modifier = Modifier.link("timers_filter_apps"),
                     isChecked = viewModel.isIslandTimersFilterApps.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -98,6 +101,7 @@ fun IslandTimerOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
                     title = stringResource(R.string.action_select_apps),
+                    modifier = Modifier.link("action_select_apps"),
                     showToggle = false,
                     onClick = {
                         HapticUtil.performVirtualKeyHaptic(view)

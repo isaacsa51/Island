@@ -33,6 +33,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.IconGridPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.CalendarEventUtil
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -131,7 +132,7 @@ fun StatusGlanceCalendarOptionsBottomSheet(
                     title = stringResource(R.string.status_glance_calendar_timeframe_title),
                     selectedValue = currentLabel,
                     iconRes = R.drawable.rounded_schedule_24,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("status_glance_calendar_timeframe"),
                 ) {
                     timeframes.forEach { (code, label) ->
                         SegmentedDropdownMenuItem(
@@ -148,7 +149,7 @@ fun StatusGlanceCalendarOptionsBottomSheet(
                         title = stringResource(R.string.island_calendar_priority_title),
                         selectedValue = priorityLabel(priorityMinutes),
                         iconRes = R.drawable.rounded_timer_24,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("calendar_priority"),
                     ) {
                         priorityOptions.forEach { minutes ->
                             SegmentedDropdownMenuItem(
@@ -164,6 +165,7 @@ fun StatusGlanceCalendarOptionsBottomSheet(
 
                 IconToggleItem(
                     title = stringResource(R.string.status_glance_calendar_show_all_day_title),
+                    modifier = Modifier.link("status_glance_calendar_show_all_day"),
                     iconRes = R.drawable.rounded_calendar_today_24,
                     isChecked = viewModel.statusGlanceCalendarShowAllDay.value,
                     onCheckedChange = { checked ->

@@ -20,6 +20,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,9 @@ import com.sameerasw.island.R
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenu
 import com.sameerasw.island.ui.core.cards.SettingIcon
+import com.sameerasw.island.ui.links.CopyLinkMenuItem
+import com.sameerasw.island.ui.links.LinkRow
+import com.sameerasw.island.ui.links.LocalLinkRow
 import com.sameerasw.island.utils.HapticUtil
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -76,6 +80,8 @@ fun ConfigSliderItem(
 
     val decimals = allowDecimals
 
+    val linkRow = remember { LinkRow(hasOwnMenu = true) }
+    CompositionLocalProvider(LocalLinkRow provides linkRow) {
     Column(
         modifier =
             modifier
@@ -86,7 +92,7 @@ fun ConfigSliderItem(
                 ).combinedClickable(
                     onClick = {},
                     onLongClick =
-                        if (enabled) {
+                        if (enabled || linkRow.path != null) {
                             {
                                 HapticUtil.performVirtualKeyHaptic(view)
                                 showValueEntry = true
@@ -135,7 +141,8 @@ fun ConfigSliderItem(
                     expanded = showValueEntry,
                     onDismissRequest = { showValueEntry = false },
                 ) {
-                    SliderValueEntry(
+                    linkRow.path?.let { path -> CopyLinkMenuItem(path) { showValueEntry = false } }
+                    if (enabled) SliderValueEntry(
                         value = value,
                         valueRange = valueRange,
                         decimals = decimals,
@@ -215,6 +222,7 @@ fun ConfigSliderItem(
                 )
             }
         }
+    }
     }
 }
 

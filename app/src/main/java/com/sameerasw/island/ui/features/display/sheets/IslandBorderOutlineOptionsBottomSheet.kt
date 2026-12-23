@@ -21,6 +21,7 @@ import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
 import com.sameerasw.island.ui.core.pickers.DUO_PRESET_COLORS
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -54,6 +55,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                 ConfigSliderItem(
                     title = stringResource(R.string.island_border_outline_thickness_title),
+                    modifier = Modifier.link("border_outline_thickness"),
                     value = viewModel.islandBorderOutlineThickness.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -68,6 +70,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_visibility_off_24,
                     title = stringResource(R.string.island_border_outline_hide_expanded_title),
+                    modifier = Modifier.link("border_outline_hide_expanded"),
                     description = stringResource(R.string.island_border_outline_hide_expanded_desc),
                     isChecked = viewModel.isIslandBorderOutlineHiddenWhenExpanded.value,
                     onCheckedChange = {
@@ -79,6 +82,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_border_outline_dynamic_title),
+                    modifier = Modifier.link("border_outline_dynamic"),
                     isChecked = viewModel.isIslandBorderOutlineDynamic.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -90,6 +94,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
                     selectedColorHex = viewModel.islandBorderOutlineColor.value,
                     onColorSelected = { viewModel.setIslandBorderOutlineColor(it) },
                     colors = OUTLINE_COLORS,
+                    modifier = Modifier.link("custom_color"),
                 )
             }
         }

@@ -63,6 +63,7 @@ import com.sameerasw.island.ui.features.display.sheets.IslandStarlinkOptionsBott
 import com.sameerasw.island.ui.features.display.sheets.IslandTimeOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.IslandTimerOptionsBottomSheet
 import com.sameerasw.island.ui.features.display.sheets.StatusGlanceCalendarOptionsBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -160,6 +161,7 @@ fun IslandPluginsUI(
                 IconToggleItem(
                     iconRes = R.drawable.ic_island_24,
                     title = stringResource(R.string.island_enable_title),
+                    modifier = Modifier.link("enable"),
                     isChecked = viewModel.isIslandEnabled.value && viewModel.has(IslandPermission.ACCESSIBILITY),
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -178,6 +180,7 @@ fun IslandPluginsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_calendar_today_24,
                     title = stringResource(R.string.island_brief_title),
+                    modifier = Modifier.link("brief"),
                     isChecked = viewModel.isIslandBriefEnabled.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -192,6 +195,7 @@ fun IslandPluginsUI(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .link("max_items")
                         .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
                         .padding(top = 12.dp),
                 ) {
@@ -227,9 +231,11 @@ fun IslandPluginsUI(
                 cornerRadius = 24.dp,
             ) {
                 val renderEntryBody: @Composable (String, (@Composable () -> Unit)?) -> Unit = { entryId, handle ->
+                    val link = if (handle == null) Modifier.link(IslandPriorityEntries.providerPackage(entryId)) else Modifier
                     when (entryId) {
                         "calls" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_call_24,
                             title = stringResource(R.string.island_show_calls_title),
                             isChecked = viewModel.isIslandShowCalls.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -245,6 +251,7 @@ fun IslandPluginsUI(
                         )
                         "live_updates" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_downloading_24,
                             title = stringResource(R.string.island_live_updates_title),
                             isChecked = viewModel.isIslandNotifKeepProgress.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -260,6 +267,7 @@ fun IslandPluginsUI(
                         )
                         "notifications" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_notifications_unread_24,
                             title = stringResource(R.string.island_section_notifications),
                             isChecked = viewModel.isIslandShowNotifications.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -278,6 +286,7 @@ fun IslandPluginsUI(
                         )
                         "time" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_schedule_24,
                             title = stringResource(R.string.island_show_time_title),
                             isChecked = viewModel.isIslandShowTimeBattery.value,
@@ -289,6 +298,7 @@ fun IslandPluginsUI(
                         )
                         "battery" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_battery_android_0_24,
                             title = stringResource(R.string.island_show_battery_title),
                             usesEssentials = true,
@@ -301,6 +311,7 @@ fun IslandPluginsUI(
                         )
                         "flashlight" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_flashlight_on_24,
                             title = stringResource(R.string.feat_flashlight_title),
                             isChecked = viewModel.isIslandShowFlashlight.value,
@@ -312,6 +323,7 @@ fun IslandPluginsUI(
                         )
                         "timer" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_timer_24,
                             title = stringResource(R.string.island_show_timers_title),
                             isChecked = viewModel.isIslandShowTimers.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -327,6 +339,7 @@ fun IslandPluginsUI(
                         )
                         "media" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_motion_play_24,
                             title = stringResource(R.string.duo_show_media_title),
                             isChecked = viewModel.isIslandShowMedia.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -345,6 +358,7 @@ fun IslandPluginsUI(
                         )
                         "calendar" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_calendar_today_24,
                             title = stringResource(R.string.status_glance_show_calendar_title),
                             isChecked = viewModel.isIslandShowCalendar.value && viewModel.has(IslandPermission.CALENDAR),
@@ -360,6 +374,7 @@ fun IslandPluginsUI(
                         )
                         "sound_mode" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_volume_up_24,
                             title = stringResource(R.string.island_show_sound_mode_title),
                             usesEssentials = true,
@@ -372,6 +387,7 @@ fun IslandPluginsUI(
                         )
                         "network" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_android_wifi_3_bar_24,
                             title = stringResource(R.string.island_show_network_title),
                             isChecked = viewModel.isIslandShowNetwork.value,
@@ -383,6 +399,7 @@ fun IslandPluginsUI(
                         )
                         "alarm" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_alarm_24,
                             title = stringResource(R.string.island_show_alarm_title),
                             isChecked = viewModel.isIslandShowAlarm.value,
@@ -394,6 +411,7 @@ fun IslandPluginsUI(
                         )
                         "navigation" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.round_navigation_24,
                             title = stringResource(R.string.island_show_navigation_title),
                             isChecked = viewModel.isIslandShowNavigation.value && viewModel.has(IslandPermission.NOTIFICATIONS),
@@ -409,6 +427,7 @@ fun IslandPluginsUI(
                         )
                         "hotspot" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_wifi_tethering_24,
                             title = stringResource(R.string.island_show_hotspot_title),
                             usesEssentials = true,
@@ -421,6 +440,7 @@ fun IslandPluginsUI(
                         )
                         "starlink" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.ic_starlink_24,
                             title = stringResource(R.string.island_show_starlink_title),
                             isChecked = viewModel.isIslandShowStarlink.value && viewModel.has(IslandPermission.LOCAL_NETWORK),
@@ -436,6 +456,7 @@ fun IslandPluginsUI(
                         )
                         "device_state" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_lock_24,
                             title = stringResource(R.string.island_show_device_state_title),
                             isChecked = viewModel.isIslandShowDeviceState.value,
@@ -447,6 +468,7 @@ fun IslandPluginsUI(
                         )
                         "devices" -> IconToggleItem(
                             dragHandle = handle,
+                            modifier = link,
                             iconRes = R.drawable.rounded_bluetooth_24,
                             title = stringResource(R.string.island_show_devices_title),
                             usesEssentials = true,
@@ -467,6 +489,7 @@ fun IslandPluginsUI(
                             if (provider != null) {
                                 IconToggleItem(
                                     dragHandle = handle,
+                                    modifier = link,
                                     leadingIcon = ProviderAppIcon(provider.packageName),
                                     title = provider.label,
                                     isChecked = !ProviderTrustStore(prioritySettings).isHiddenFromIsland(packageName),

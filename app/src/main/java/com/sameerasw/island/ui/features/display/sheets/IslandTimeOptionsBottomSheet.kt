@@ -32,6 +32,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -80,7 +81,7 @@ fun IslandTimeOptionsBottomSheet(
                     },
                     labelProvider = { formatLabels[it].orEmpty() },
                     title = R.string.island_time_format_title,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("time_format"),
                 )
                 AnimatedVisibility(
                     visible = is12h,
@@ -101,7 +102,7 @@ fun IslandTimeOptionsBottomSheet(
                         },
                         labelProvider = { periodLabels[it].orEmpty() },
                         title = R.string.island_time_period_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("time_period"),
                     )
                 }
                 AnimatedVisibility(
@@ -112,6 +113,7 @@ fun IslandTimeOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_schedule_24,
                         title = stringResource(R.string.island_time_leading_zero_title),
+                        modifier = Modifier.link("time_leading_zero"),
                         isChecked = leadingZero,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -125,6 +127,7 @@ fun IslandTimeOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_schedule_24,
                     title = stringResource(R.string.island_time_show_seconds_title),
+                    modifier = Modifier.link("time_show_seconds"),
                     isChecked = showSeconds,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -178,6 +181,7 @@ fun IslandBatteryOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_battery_android_frame_alert_24,
                 title = stringResource(R.string.island_battery_only_low_title),
+                modifier = Modifier.link("battery_only_low"),
                 isChecked = onlyLow,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -188,7 +192,7 @@ fun IslandBatteryOptions(
                 title = stringResource(R.string.island_battery_style_title),
                 selectedValue = styleLabel,
                 iconRes = R.drawable.rounded_battery_android_frame_3_24,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().link("battery_style"),
             ) {
                 SegmentedDropdownMenuItem(
                     text = { TranslatableText(R.string.island_battery_style_ring) },
@@ -209,6 +213,7 @@ fun IslandBatteryOptions(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_filter_alt_24,
                     title = stringResource(R.string.island_battery_icon_conditional_title),
+                    modifier = Modifier.link("battery_icon_conditional"),
                     isChecked = viewModel.isIslandBatteryIconConditional.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -222,6 +227,7 @@ fun IslandBatteryOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_percent_24,
                 title = stringResource(R.string.island_battery_percentage_title),
+                modifier = Modifier.link("battery_percentage"),
                 isChecked = viewModel.isIslandBatteryPercentageEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -236,6 +242,7 @@ fun IslandBatteryOptions(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_filter_alt_24,
                     title = stringResource(R.string.island_battery_percentage_conditional_title),
+                    modifier = Modifier.link("battery_percentage_conditional"),
                     isChecked = viewModel.isIslandBatteryPercentageConditional.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -247,6 +254,7 @@ fun IslandBatteryOptions(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_battery_charging_60_24,
                     title = stringResource(R.string.island_battery_status_icon_title),
+                    modifier = Modifier.link("battery_status_icon"),
                     isChecked = viewModel.isIslandBatteryStatusIcon.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)

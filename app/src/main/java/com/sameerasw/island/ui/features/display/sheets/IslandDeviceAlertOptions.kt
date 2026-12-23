@@ -20,6 +20,7 @@ import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.BluetoothDeviceIcons
 import com.sameerasw.island.utils.BluetoothDeviceOrder
 import com.sameerasw.island.utils.HapticUtil
@@ -57,6 +58,7 @@ internal fun IslandDeviceAlertOptions() {
         IconToggleItem(
             iconRes = R.drawable.rounded_add_24,
             title = stringResource(R.string.island_devices_alerts_new),
+            modifier = Modifier.link("devices_alerts_new"),
             isChecked = version.let { settings.isIslandDeviceAlertNewEnabled() },
             onCheckedChange = {
                 HapticUtil.performVirtualKeyHaptic(view)

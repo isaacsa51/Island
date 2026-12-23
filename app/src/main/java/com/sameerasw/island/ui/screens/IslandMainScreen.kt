@@ -97,6 +97,10 @@ import com.sameerasw.island.ui.features.display.IslandNotificationSettingsUI
 import com.sameerasw.island.ui.features.display.IslandPlacementSettingsUI
 import com.sameerasw.island.ui.features.display.IslandPluginsUI
 import com.sameerasw.island.ui.features.display.IslandVisualsSettingsUI
+import com.sameerasw.island.ui.links.LinkMenuHost
+import com.sameerasw.island.ui.links.LinkTarget
+import com.sameerasw.island.ui.links.LocalLinkPath
+import com.sameerasw.island.ui.links.linkTo
 import com.sameerasw.island.ui.modifiers.AppRipple
 import com.sameerasw.island.ui.modifiers.BlurDirection
 import com.sameerasw.island.ui.modifiers.liquidRipple
@@ -107,6 +111,7 @@ import com.sameerasw.island.ui.navigation.BottomBarHost
 import com.sameerasw.island.ui.navigation.IslandNavigationViewModel
 import com.sameerasw.island.ui.navigation.IslandRoute
 import com.sameerasw.island.ui.navigation.IslandTab
+import com.sameerasw.island.ui.navigation.LinkPlace
 import com.sameerasw.island.ui.navigation.LocalBottomBarHost
 import com.sameerasw.island.ui.navigation.LocalPaneNavigation
 import com.sameerasw.island.ui.navigation.PaneNavigation
@@ -122,11 +127,16 @@ import com.sameerasw.island.utils.DeviceUtils
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.CancellationException
 import kotlin.math.abs
 
 private const val BLUR_RADIUS = 40f
+private const val SPLASH_WAIT_MS = 3_000L
+private const val LINK_TIMEOUT_MS = 8_000L
 private val HOME_BLUR_HEIGHT = 130.dp
 private val PAGE_BLUR_HEIGHT = 150.dp
 private val TOOLBAR_CLEARANCE = 150.dp
@@ -216,11 +226,32 @@ fun IslandMainScreen(
         }
     }
 
+    LaunchedEffect(navigation.pendingLink, viewModel.isOnboardingDone.value) {
+        val link = navigation.pendingLink ?: return@LaunchedEffect
+        if (!viewModel.isOnboardingDone.value) return@LaunchedEffect
+        // Android can skip the splash, and then nothing says that it ended
+        withTimeoutOrNull(SPLASH_WAIT_MS) { snapshotFlow { navigation.isSplashDone }.first { it } }
+        val place = LinkPlace.from(link.first()) ?: return@LaunchedEffect
+        // Duo's tab is hidden until it is turned on in Settings
+        val hidden = place.tab !in tabs
+        LinkTarget.follow(if (hidden) LinkPlace.SETTINGS.path + DUO_LINK_KEY else link)
+        navigation.popToHome()
+        jumpToTab(tabs.indexOf(if (hidden) IslandTab.SETTINGS else place.tab))
+        if (!hidden) place.route?.let(navigation::navigate)
+        navigation.pendingLink = null
+    }
+    LaunchedEffect(LinkTarget.path) {
+        // The setting can be missing or hidden
+        val target = LinkTarget.path ?: return@LaunchedEffect
+        delay(LINK_TIMEOUT_MS)
+        LinkTarget.finish(target)
+    }
+
     CompositionLocalProvider(
         LocalBottomBarHost provides barHost,
         LocalPaneNavigation provides remember(navigation) { PaneNavigation(navigation::pop) { navigation.lastNavWasPop } },
     ) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
+        LinkMenuHost(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
             val density = LocalDensity.current
             val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val blurRadius = if (blurEnabled) BLUR_RADIUS else 0f
@@ -357,7 +388,9 @@ fun IslandMainScreen(
                                         modifier = Modifier.nestedScroll(headerState.nestedScrollConnection),
                                         scrollState = scrollStates[page],
                                     ) {
-                                        Spacer(Modifier.height(headerState.height))
+                                        // The header itself is behind this
+                                        Spacer(Modifier.fillMaxWidth().height(headerState.height).linkTo(LinkPlace.of(tabs[page]).path))
+                                        LinkedPlace(LinkPlace.of(tabs[page])) {
                                         when (tabs[page]) {
                                             IslandTab.PLUGINS -> IslandPluginsUI(viewModel, onOpenPage = { navigation.navigate(IslandRoute.Page(it)) })
                                             IslandTab.BEHAVIOR -> BehaviorTab(
@@ -369,6 +402,7 @@ fun IslandMainScreen(
                                                 viewModel = viewModel,
                                                 onOpenPermissions = { navigation.navigate(IslandRoute.Permissions) },
                                             )
+                                        }
                                         }
                                     }
                                 }
@@ -436,6 +470,10 @@ private fun TabHaptics(pagerState: PagerState) {
 }
 
 @Composable
+private fun LinkedPlace(place: LinkPlace?, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLinkPath provides place?.path, content = content)
+
+@Composable
 private fun DetailPage(
     route: IslandRoute,
     navigation: IslandNavigationViewModel,
@@ -445,7 +483,7 @@ private fun DetailPage(
 ) {
     UnderlayBlur(route = route, backStack = navigation.backStack, lastNavWasPop = navigation.lastNavWasPop) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
-            ScrollingPage(contentPadding, motionBlurEnabled, content = content)
+            LinkedPlace(LinkPlace.of(route)) { ScrollingPage(contentPadding, motionBlurEnabled, content = content) }
         }
     }
 }

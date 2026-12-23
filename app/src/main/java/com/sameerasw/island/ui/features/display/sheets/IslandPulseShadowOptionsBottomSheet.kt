@@ -17,6 +17,7 @@ import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 import kotlin.math.roundToInt
@@ -47,6 +48,7 @@ fun IslandPulseShadowOptionsBottomSheet(
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                 ConfigSliderItem(
                     title = stringResource(R.string.island_pulse_shadow_blur_title),
+                    modifier = Modifier.link("pulse_shadow_blur"),
                     value = viewModel.islandPulseShadowBlur.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -60,6 +62,7 @@ fun IslandPulseShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_pulse_shadow_spread_title),
+                    modifier = Modifier.link("pulse_shadow_spread"),
                     value = viewModel.islandPulseShadowSpread.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -73,6 +76,7 @@ fun IslandPulseShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_pulse_shadow_offset_y_title),
+                    modifier = Modifier.link("pulse_shadow_offset_y"),
                     value = viewModel.islandPulseShadowOffsetY.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -86,6 +90,7 @@ fun IslandPulseShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_pulse_shadow_opacity_title),
+                    modifier = Modifier.link("pulse_shadow_opacity"),
                     value = viewModel.islandPulseShadowOpacity.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -99,6 +104,7 @@ fun IslandPulseShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_pulse_shadow_duration_title),
+                    modifier = Modifier.link("pulse_shadow_duration"),
                     value = viewModel.islandPulseShadowDurationMs.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)

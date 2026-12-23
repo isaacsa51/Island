@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -44,6 +45,8 @@ import com.sameerasw.island.R
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.ui.core.controls.Switch
+import com.sameerasw.island.ui.links.LinkRow
+import com.sameerasw.island.ui.links.LocalLinkRow
 import com.sameerasw.island.ui.theme.cardListItemColors
 import com.sameerasw.island.utils.HapticUtil
 
@@ -111,6 +114,11 @@ fun IconToggleItem(
         }
     }
 
+    val linkRow = LinkRow(
+        onSettings = onSettingsClick.takeIf { enabled && showToggle && finalIsChecked },
+        onClick = onClick.takeIf { enabled },
+    )
+    CompositionLocalProvider(LocalLinkRow provides linkRow) {
     Box(modifier = modifier.fillMaxWidth()) {
         if (showToggle) {
             if (onClick != null) {
@@ -356,6 +364,7 @@ fun IconToggleItem(
                         ),
             )
         }
+    }
     }
 }
 

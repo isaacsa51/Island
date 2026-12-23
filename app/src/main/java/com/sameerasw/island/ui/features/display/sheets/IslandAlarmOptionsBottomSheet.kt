@@ -19,6 +19,7 @@ import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenuItem
 import com.sameerasw.island.ui.core.cards.ConfigPickerItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -59,7 +60,7 @@ fun IslandAlarmOptionsBottomSheet(
                     title = stringResource(R.string.island_alarm_window_title),
                     selectedValue = stringResource(R.string.island_alarm_window_hours, viewModel.islandAlarmWindowHours.intValue),
                     iconRes = R.drawable.rounded_schedule_24,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("alarm_window"),
                 ) {
                     ALARM_WINDOW_OPTIONS.forEach { hours ->
                         SegmentedDropdownMenuItem(

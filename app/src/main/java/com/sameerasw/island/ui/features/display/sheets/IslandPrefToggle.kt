@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.ui.core.cards.IconToggleItem
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @Composable
@@ -44,7 +45,7 @@ fun IslandPrefToggle(
             settings.putBoolean(settingKey, it)
             onChanged(it)
         },
-        modifier = modifier,
+        modifier = modifier.link(settingKey.removePrefix("island_")),
     )
 }
 

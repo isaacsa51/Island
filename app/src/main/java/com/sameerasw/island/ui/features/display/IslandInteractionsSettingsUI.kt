@@ -41,6 +41,7 @@ import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.island.ui.features.display.actions.HorizontalSlideModeSheet
 import com.sameerasw.island.ui.features.display.actions.horizontalSlideDescription
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -88,7 +89,7 @@ fun IslandInteractionsSettingsUI(
             spacing = 2.dp,
             cornerRadius = 24.dp,
         ) {
-            Box(propagateMinConstraints = true, modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall).padding(top = 12.dp)) {
+            Box(propagateMinConstraints = true, modifier = Modifier.fillMaxWidth().link("dismiss_direction").background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall).padding(top = 12.dp)) {
                 Column() {
                     TranslatableText(
                         stringResId = R.string.island_dismiss_direction_title,
@@ -115,6 +116,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_open_in_new_24,
                 title = stringResource(R.string.island_tap_to_open_expanded_title),
+                modifier = Modifier.link("tap_to_open_expanded"),
                 isChecked = viewModel.isIslandTapToOpenExpanded.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -125,6 +127,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_dismiss_on_outside_title),
+                modifier = Modifier.link("dismiss_on_outside"),
                 isChecked = viewModel.isIslandDismissOnOutside.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -135,6 +138,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_lightbulb_24,
                 title = stringResource(R.string.island_gesture_hints_title),
+                modifier = Modifier.link("gesture_hints"),
                 isChecked = viewModel.isIslandGestureHints.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -150,6 +154,7 @@ fun IslandInteractionsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_do_not_touch_24,
                     title = stringResource(R.string.disable_interactions_in_full_screen_title),
+                    modifier = Modifier.link("disable_interactions_in_full_screen"),
                     isChecked = viewModel.isIslandDisableInteractionsInFullscreen.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -174,6 +179,7 @@ fun IslandInteractionsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_front_hand_24,
                     title = stringResource(R.string.duo_action_long_press_title),
+                    modifier = Modifier.link("action_long_press"),
                     usesEssentials = true,
                     description = if (viewModel.isIslandBriefEnabled.value) {
                         stringResource(R.string.island_brief_title)
@@ -192,6 +198,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_favorite_24,
                 title = stringResource(R.string.island_like_while_playing_title),
+                modifier = Modifier.link("like_while_playing"),
                 isChecked = viewModel.isIslandLikeWhilePlaying.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -207,6 +214,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_compare_arrows_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_title),
+                modifier = Modifier.link("action_horizontal_slide"),
                 usesEssentials = when (viewModel.islandSlideMode.value) {
                     "brightness" -> true
                     "sound_mode" -> IslandBridgeContract.FEATURE_SOUND_MODE in bridge.features
@@ -223,6 +231,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_skip_next_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_track),
+                modifier = Modifier.link("action_horizontal_slide_track"),
                 description = stringResource(R.string.duo_action_horizontal_slide_track_desc),
                 isChecked = viewModel.isIslandSlideTrack.value,
                 onCheckedChange = { checked ->
@@ -239,6 +248,7 @@ fun IslandInteractionsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_compare_arrows_24,
                     title = stringResource(R.string.duo_slide_mirror_direction_title),
+                    modifier = Modifier.link("slide_mirror_direction"),
                     isChecked = viewModel.isIslandSlideInvertDirection.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -255,6 +265,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_pinch_24,
                 title = stringResource(R.string.island_dismissible_title),
+                modifier = Modifier.link("dismissible"),
                 isChecked = viewModel.isIslandDismissible.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -264,6 +275,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_swipe_switch_bubbles_title),
+                modifier = Modifier.link("swipe_switch_bubbles"),
                 isChecked = viewModel.isIslandSwipeSwitchBubbles.value,
                 enabled = viewModel.isIslandSecondaryBubble.value,
                 onCheckedChange = { checked ->
@@ -274,6 +286,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_always_gestures_title),
+                modifier = Modifier.link("always_gestures"),
                 description = stringResource(R.string.island_always_gestures_desc),
                 isChecked = viewModel.isIslandAlwaysGestures.value,
                 onCheckedChange = { checked ->
@@ -289,6 +302,7 @@ fun IslandInteractionsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_stay_primary_portrait_24,
                     title = stringResource(R.string.island_always_gestures_portrait_only_title),
+                    modifier = Modifier.link("always_gestures_portrait_only"),
                     isChecked = viewModel.isIslandAlwaysGesturesPortraitOnly.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)

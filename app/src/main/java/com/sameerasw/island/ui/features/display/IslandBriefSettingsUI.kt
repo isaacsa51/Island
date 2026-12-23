@@ -58,6 +58,7 @@ import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.island.ui.features.display.sheets.IslandPrefToggle
 import com.sameerasw.island.ui.features.display.sheets.IslandVisibilityOptions
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 import kotlin.math.roundToInt
@@ -118,7 +119,7 @@ fun IslandBriefSettingsUI(
                     }
                 },
                 title = R.string.island_shade_theme_title,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().link("shade_theme"),
             )
         }
 
@@ -132,6 +133,7 @@ fun IslandBriefSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_search_24,
                 title = stringResource(R.string.island_brief_app_search_title),
+                modifier = Modifier.link("brief_app_search"),
                 usesEssentials = IslandBridgeContract.FEATURE_BUBBLES in bridge.features,
                 isChecked = viewModel.isIslandBriefAppSearch.value,
                 onCheckedChange = { checked ->
@@ -150,6 +152,7 @@ fun IslandBriefSettingsUI(
             IslandModeDropdownItem(
                 iconRes = R.drawable.rounded_add_24,
                 title = stringResource(R.string.island_brief_carousel_prefers_title),
+                modifier = Modifier.link("brief_carousel_prefers"),
                 selected = carouselPrefers,
                 options = listOf(
                     IslandSettings.ISLAND_BRIEF_CAROUSEL_LAST to stringResource(R.string.island_brief_carousel_last),
@@ -173,6 +176,7 @@ fun IslandBriefSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_alarm_24,
                 title = stringResource(R.string.island_brief_show_alarm_title),
+                modifier = Modifier.link("brief_show_alarm"),
                 isChecked = viewModel.isIslandBriefShowAlarm.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -186,6 +190,7 @@ fun IslandBriefSettingsUI(
             )
             ConfigSliderItem(
                 title = stringResource(R.string.island_brief_event_count_title),
+                modifier = Modifier.link("brief_event_count"),
                 value = viewModel.islandBriefEventCount.intValue.toFloat(),
                 onValueChange = {
                     val count = it.roundToInt()
@@ -342,6 +347,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                             hidden = if (checked) hidden - id else hidden + id
                             settings.setIslandBriefHiddenSections(hidden)
                         }
+                        val link = if (editing) Modifier else Modifier.link("card_${provider?.packageName ?: id}")
                         Box(Modifier.alpha(if (below) 0.45f else 1f)) {
                             if (provider != null) {
                                 val shapeIcon = if (id in squares) R.drawable.rounded_check_box_outline_blank_24 else R.drawable.rounded_crop_16_9_24
@@ -364,6 +370,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                         isChecked = id !in hidden,
                                         onCheckedChange = onChecked,
                                         dragHandle = handle.takeIf { editing },
+                                        modifier = link,
                                     )
                                 }
                             } else if (live) {
@@ -387,6 +394,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                         isChecked = id !in hidden,
                                         onCheckedChange = onChecked,
                                         dragHandle = handle.takeIf { editing },
+                                        modifier = link,
                                     )
                                 }
                             } else {
@@ -397,6 +405,7 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                     isChecked = id !in hidden,
                                     onCheckedChange = onChecked,
                                     dragHandle = handle.takeIf { editing },
+                                    modifier = link,
                                 )
                             }
                         }

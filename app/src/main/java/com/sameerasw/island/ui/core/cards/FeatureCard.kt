@@ -7,11 +7,14 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.ui.links.LinkRow
+import com.sameerasw.island.ui.links.LocalLinkRow
 import com.sameerasw.island.ui.theme.cardListItemColors
 import com.sameerasw.island.utils.HapticUtil
 
@@ -26,6 +29,7 @@ fun FeatureCard(
     isSelected: Boolean = false,
 ) {
     val view = LocalView.current
+    CompositionLocalProvider(LocalLinkRow provides LinkRow(onClick = onClick)) {
     ListItem(
         onClick = {
             HapticUtil.performVirtualKeyHaptic(view)
@@ -56,4 +60,5 @@ fun FeatureCard(
             )
         },
     )
+    }
 }

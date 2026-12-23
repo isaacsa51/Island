@@ -29,6 +29,7 @@ import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.FeatureCard
 import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
+import com.sameerasw.island.ui.links.link
 
 private enum class QuickTile(
     @param:StringRes val title: Int,
@@ -63,6 +64,7 @@ fun QuickSettingsTilesSheet(onDismissRequest: () -> Unit) {
                         FeatureCard(
                             title = stringResource(tile.title),
                             iconRes = tile.icon,
+                            modifier = Modifier.link(tile.name.lowercase()),
                             onClick = { requestTile(context, tile) },
                         )
                     }

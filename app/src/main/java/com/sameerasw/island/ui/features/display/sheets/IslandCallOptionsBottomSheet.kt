@@ -25,6 +25,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,6 +60,7 @@ fun IslandCallOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .link("call_show_mode")
                         .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
                         .padding(top = 12.dp),
                 ) {
@@ -95,6 +97,7 @@ fun IslandCallOptionsBottomSheet(onDismissRequest: () -> Unit) {
                     IconToggleItem(
                         iconRes = R.drawable.rounded_lock_24,
                         title = stringResource(R.string.island_call_sticky_title),
+                        modifier = Modifier.link("call_sticky"),
                         isChecked = sticky,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)

@@ -23,6 +23,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -71,11 +72,12 @@ fun IslandNotificationHubOptionsBottomSheet(
                         }
                     },
                     title = R.string.island_notif_hub_order_title,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("notif_hub_order"),
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_off_24,
                     title = stringResource(R.string.island_notif_hub_include_silent),
+                    modifier = Modifier.link("notif_hub_include_silent"),
                     isChecked = viewModel.isIslandNotifHubIncludeSilent.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -85,6 +87,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
                     title = stringResource(R.string.island_notif_hub_group_apps),
+                    modifier = Modifier.link("notif_hub_group_apps"),
                     isChecked = viewModel.isIslandNotifHubGroupByApps.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -94,6 +97,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_check_24,
                     title = stringResource(R.string.island_notif_force_dismiss_on_open),
+                    modifier = Modifier.link("notif_force_dismiss_on_open"),
                     isChecked = viewModel.isIslandNotifForceDismissOnOpen.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -103,6 +107,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_person_24,
                     title = stringResource(R.string.island_notif_hub_chat_pictures),
+                    modifier = Modifier.link("notif_hub_chat_pictures"),
                     isChecked = viewModel.isIslandNotifHubPreferChatPictures.value,
                     enabled = !(viewModel.isIslandNotifThemedBubble.value && themedAppIcons),
                     onCheckedChange = {
@@ -113,6 +118,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_invert_colors_24,
                     title = stringResource(R.string.island_notif_themed_bubble_title),
+                    modifier = Modifier.link("notif_themed_bubble"),
                     description = if (themedAppIcons) null else stringResource(R.string.island_notif_themed_bubble_needs_themed_icons),
                     isChecked = viewModel.isIslandNotifThemedBubble.value && themedAppIcons,
                     enabled = themedAppIcons,
@@ -132,6 +138,7 @@ fun IslandNotificationHubOptionsBottomSheet(
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                 ConfigSliderItem(
                     title = stringResource(R.string.island_notif_dismiss_elasticity),
+                    modifier = Modifier.link("notif_dismiss_elasticity"),
                     value = viewModel.islandNotifDismissElasticity.floatValue,
                     onValueChange = {
                         HapticUtil.performSliderHaptic(view)
@@ -144,6 +151,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 )
                 ConfigSliderItem(
                     title = stringResource(R.string.island_notif_preview_lines_title),
+                    modifier = Modifier.link("notif_preview_lines"),
                     value = viewModel.islandNotifPreviewLines.intValue.toFloat(),
                     onValueChange = {
                         HapticUtil.performSliderHaptic(view)
@@ -157,6 +165,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_keyboard_arrow_down_24,
                     title = stringResource(R.string.island_notif_tap_to_expand),
+                    modifier = Modifier.link("notif_tap_to_expand"),
                     isChecked = viewModel.isIslandNotifTapToExpand.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -166,6 +175,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
                     title = stringResource(R.string.island_notif_summaries),
+                    modifier = Modifier.link("notif_summaries"),
                     isChecked = viewModel.isIslandNotifSummaries.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -175,6 +185,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.ic_undo,
                     title = stringResource(R.string.island_notif_dismissal_undo),
+                    modifier = Modifier.link("notif_dismissal_undo"),
                     isChecked = viewModel.isIslandNotifDismissalUndo.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -205,7 +216,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                         }
                     },
                     title = R.string.island_notif_hub_overflow_title,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("notif_hub_overflow"),
                 )
             }
         }

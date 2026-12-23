@@ -20,6 +20,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 import kotlin.math.roundToInt
@@ -69,12 +70,13 @@ fun IslandShadowOptionsBottomSheet(
                             }
                         },
                         title = R.string.island_shadow_when_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("shadow_when"),
                     )
                 }
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_shadow_blur_title),
+                    modifier = Modifier.link("shadow_blur"),
                     value = viewModel.islandShadowBlur.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -88,6 +90,7 @@ fun IslandShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_shadow_spread_title),
+                    modifier = Modifier.link("shadow_spread"),
                     value = viewModel.islandShadowSpread.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -101,6 +104,7 @@ fun IslandShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_shadow_offset_y_title),
+                    modifier = Modifier.link("shadow_offset_y"),
                     value = viewModel.islandShadowOffsetY.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -114,6 +118,7 @@ fun IslandShadowOptionsBottomSheet(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_shadow_opacity_title),
+                    modifier = Modifier.link("shadow_opacity"),
                     value = viewModel.islandShadowOpacity.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -128,6 +133,7 @@ fun IslandShadowOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_shadow_dynamic_title),
+                    modifier = Modifier.link("shadow_dynamic"),
                     isChecked = viewModel.isIslandShadowDynamic.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -138,6 +144,7 @@ fun IslandShadowOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_invert_colors_24,
                     title = stringResource(R.string.island_shadow_invert_dark_title),
+                    modifier = Modifier.link("shadow_invert_dark"),
                     isChecked = viewModel.isIslandShadowInvertDark.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)

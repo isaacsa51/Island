@@ -34,6 +34,8 @@ import com.sameerasw.island.ui.core.pickers.AppColorPicker
 import com.sameerasw.island.ui.core.pickers.LanguagePicker
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.LinkOpener
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.ui.modifiers.AppRipple
 import com.sameerasw.island.ui.navigation.IslandTab
 import com.sameerasw.island.ui.state.AppAppearance
@@ -59,6 +61,7 @@ fun CustomizationSettings() {
                 onVariantSelected = { AppAppearance.edit { putString(IslandSettings.KEY_APP_COLOR_VARIANT, it) } },
                 onSelected = AppAppearance::setColor,
                 onSelectedWithPosition = AppRipple::fire,
+                modifier = Modifier.link("app_color"),
             )
 
             val designLabels = mapOf(
@@ -68,6 +71,7 @@ fun CustomizationSettings() {
             )
             ConfigPickerItem(
                 title = stringResource(R.string.label_ui_design),
+                modifier = Modifier.link("ui_design"),
                 iconRes = R.drawable.rounded_styler_24,
                 selectedValue = designLabels.getValue(appearance.design),
                 infoText = stringResource(R.string.ui_design_experimental_info),
@@ -85,6 +89,7 @@ fun CustomizationSettings() {
             IconToggleItem(
                 iconRes = R.drawable.rounded_bottom_navigation_24,
                 title = stringResource(R.string.label_toolbar),
+                modifier = Modifier.link("toolbar", LinkOpener.CLICK),
                 showToggle = false,
                 onClick = { showToolbarSheet = true },
             )
@@ -101,6 +106,7 @@ fun CustomizationSettings() {
                 ConfigSliderItem(
                     iconRes = R.drawable.rounded_settings_motion_mode_24,
                     title = stringResource(R.string.label_motion_blur_amount),
+                    modifier = Modifier.link("motion_blur_amount"),
                     value = appearance.motionBlurScale,
                     onValueChange = { AppAppearance.edit { putFloat(IslandSettings.KEY_MOTION_BLUR_SCALE, it) } },
                     valueRange = 0.5f..2.5f,
@@ -111,6 +117,7 @@ fun CustomizationSettings() {
             ConfigSliderItem(
                 iconRes = R.drawable.rounded_speed_24,
                 title = stringResource(R.string.label_marquee_speed),
+                modifier = Modifier.link("marquee_speed"),
                 value = MarqueeSpeed.multiplier,
                 onValueChange = { AppAppearance.edit { putFloat(IslandSettings.KEY_MARQUEE_SPEED, it) } },
                 valueRange = MarqueeSpeed.RANGE,
@@ -127,7 +134,7 @@ fun CustomizationSettings() {
                 AppHapticMode.ENABLED to stringResource(R.string.haptic_mode_enabled),
                 AppHapticMode.STRONGER to stringResource(R.string.haptic_mode_stronger),
             )
-            TitledPicker(R.string.label_haptics_title) {
+            TitledPicker(R.string.label_haptics_title, "haptics") {
                 SegmentedPicker(
                     items = AppHapticMode.entries,
                     selectedItem = HapticUtil.hapticMode.value,
@@ -137,7 +144,7 @@ fun CustomizationSettings() {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguagePicker()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguagePicker(Modifier.link("language"))
         }
     }
 
@@ -165,7 +172,7 @@ private fun ToolbarBottomSheet(onDismissRequest: () -> Unit) {
                 AppearanceToggle(R.string.toolbar_show_tab_names, R.drawable.rounded_label_24, IslandSettings.KEY_TOOLBAR_LABELS, appearance.toolbarLabels)
                 val tabs = IslandTab.shown(appearance.duo)
                 val tabLabels = tabs.associateWith { stringResource(it.title) }
-                TitledPicker(R.string.label_default_tab) {
+                TitledPicker(R.string.label_default_tab, "default_tab") {
                     SegmentedPicker(
                         items = tabs,
                         selectedItem = IslandTab.from(appearance.defaultTab).takeIf { it in tabs } ?: IslandTab.PLUGINS,
@@ -181,10 +188,11 @@ private fun ToolbarBottomSheet(onDismissRequest: () -> Unit) {
 }
 
 @Composable
-private fun TitledPicker(titleRes: Int, content: @Composable () -> Unit) {
+private fun TitledPicker(titleRes: Int, linkKey: String, content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
+            .link(linkKey)
             .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
             .padding(top = 12.dp),
     ) {
@@ -209,6 +217,7 @@ private fun AppearanceToggle(
     IconToggleItem(
         iconRes = iconRes,
         title = stringResource(titleRes),
+        modifier = Modifier.link(settingKey),
         isChecked = checked,
         onCheckedChange = { AppAppearance.edit { putBoolean(settingKey, it) } },
         onCheckedChangeWithPosition = { on, position -> if (on) onEnabled?.invoke(position) },

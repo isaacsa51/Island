@@ -23,6 +23,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -34,6 +36,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sameerasw.island.ui.links.LinkMenuHost
+import com.sameerasw.island.ui.links.LinkTarget
+import com.sameerasw.island.ui.links.LocalLinkPath
 
 object IslandBottomSheetDefaults {
     val TopInset = 48.dp
@@ -79,7 +84,10 @@ fun IslandBottomSheet(
     ) {
         val density = LocalDensity.current
         val fadePx = with(density) { SHEET_TOP_FADE.toPx() }
-        Box(modifier = Modifier.fillMaxWidth()) {
+        val linkPath = LocalLinkPath.current
+        val sheetPath = remember { LinkTarget.opener.takeIf { linkPath != null } }
+        CompositionLocalProvider(LocalLinkPath provides sheetPath) {
+        LinkMenuHost(Modifier.fillMaxWidth()) {
             Column(
                 modifier =
                     Modifier
@@ -111,6 +119,7 @@ fun IslandBottomSheet(
             if (dragHandle != null) {
                 Box(modifier = Modifier.align(Alignment.TopCenter)) { dragHandle() }
             }
+        }
         }
     }
 }

@@ -44,6 +44,8 @@ class IslandNavigationViewModel : ViewModel() {
 
     // Opened from the website, and shown once onboarding is done
     var galleryConfigId by mutableStateOf<String?>(null)
+    var pendingLink by mutableStateOf<List<String>?>(null)
+    var isSplashDone by mutableStateOf(false)
 
     fun navigate(route: IslandRoute) {
         if (isTwoPane) popToHome()

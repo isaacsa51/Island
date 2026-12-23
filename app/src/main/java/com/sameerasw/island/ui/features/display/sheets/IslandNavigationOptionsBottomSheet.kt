@@ -28,6 +28,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
 
@@ -64,6 +65,7 @@ fun IslandNavigationOptionsBottomSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .link("navigation_on_new")
                         .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
                         .padding(top = 12.dp),
                 ) {
@@ -100,7 +102,7 @@ fun IslandNavigationOptionsBottomSheet(
                     title = stringResource(R.string.island_navigation_expand_title),
                     selectedValue = distanceLabel(viewModel.islandNavigationExpandDistance.intValue),
                     iconRes = R.drawable.rounded_magnify_fullscreen_24,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().link("navigation_expand"),
                 ) {
                     EXPAND_DISTANCE_OPTIONS.forEach { meters ->
                         SegmentedDropdownMenuItem(
@@ -121,6 +123,7 @@ fun IslandNavigationOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.round_navigation_24,
                         title = stringResource(R.string.island_navigation_peek_after_expand_title),
+                        modifier = Modifier.link("navigation_peek_after_expand"),
                         isChecked = viewModel.isIslandNavigationPeekAfterExpand.value,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -132,6 +135,7 @@ fun IslandNavigationOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_directions_car_24,
                     title = stringResource(R.string.island_navigation_hide_while_driving_title),
+                    modifier = Modifier.link("navigation_hide_while_driving"),
                     isChecked = viewModel.isIslandNavigationHideWhileDriving.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -142,6 +146,7 @@ fun IslandNavigationOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_visibility_off_24,
                     title = stringResource(R.string.island_navigation_hide_in_app_title),
+                    modifier = Modifier.link("navigation_hide_in_app"),
                     isChecked = viewModel.isIslandNavigationHideInApp.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)

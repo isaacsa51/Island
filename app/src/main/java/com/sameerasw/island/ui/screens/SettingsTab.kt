@@ -41,6 +41,8 @@ import com.sameerasw.island.ui.core.cards.PermissionCard
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.ImportSettingsSheet
 import com.sameerasw.island.ui.core.sheets.QuickSettingsTilesSheet
+import com.sameerasw.island.ui.links.LinkOpener
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.ui.modifiers.AppRipple
 import com.sameerasw.island.ui.state.AppAppearance
 import com.sameerasw.island.utils.HapticUtil
@@ -50,6 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal const val DUO_LINK_KEY = "duo"
 private const val PRIVACY_URL = "https://www.sameerasw.com/island/privacy"
 private const val CONFIG_FILE_NAME = "island-config.json"
 private const val CONFIG_MIME = "application/json"
@@ -85,12 +88,14 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
         RoundedCardContainer {
             FeatureCard(
                 title = stringResource(R.string.settings_section_permissions),
+                modifier = Modifier.link("permissions"),
                 iconRes = R.drawable.rounded_shield_24,
                 onClick = onOpenPermissions,
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 FeatureCard(
                     title = stringResource(R.string.feat_qs_tiles_title),
+                    modifier = Modifier.link("qs_tiles", LinkOpener.CLICK),
                     iconRes = R.drawable.rounded_widgets_24,
                     onClick = { choosingTile = true },
                 )
@@ -101,6 +106,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_duo_24,
                     title = stringResource(R.string.duo_title),
+                    modifier = Modifier.link(DUO_LINK_KEY),
                     isChecked = AppAppearance.settings.duo,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -113,6 +119,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
             RoundedCardContainer {
                 FeatureCard(
                     title = stringResource(R.string.bridge_essentials_title),
+                    modifier = Modifier.link("bridge_essentials"),
                     iconRes = R.drawable.essentials_logo_24,
                     description = stringResource(
                         if (bridge.state == BridgeState.CONNECTED) R.string.island_devices_connected else R.string.island_devices_disconnected,
@@ -126,6 +133,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                 if (bridge.state == BridgeState.CONNECTED) {
                     FeatureCard(
                         title = stringResource(R.string.bridge_import_title),
+                        modifier = Modifier.link("bridge_import"),
                         iconRes = R.drawable.rounded_download_24,
                         onClick = {
                             scope.launch {
@@ -147,16 +155,19 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
         RoundedCardContainer {
             FeatureCard(
                 title = stringResource(R.string.btn_export_config),
+                modifier = Modifier.link("export_config"),
                 iconRes = R.drawable.rounded_save_24,
                 onClick = { runCatching { exporter.launch(CONFIG_FILE_NAME) } },
             )
             FeatureCard(
                 title = stringResource(R.string.btn_import_config),
+                modifier = Modifier.link("import_config"),
                 iconRes = R.drawable.rounded_download_24,
                 onClick = { runCatching { importer.launch(arrayOf(CONFIG_MIME, "text/plain", "application/octet-stream")) } },
             )
             FeatureCard(
                 title = stringResource(R.string.config_gallery_browse),
+                modifier = Modifier.link("config_gallery_browse"),
                 iconRes = R.drawable.rounded_photo_library_24,
                 onClick = { openUrl(context, ConfigGallery.BROWSE_URL) },
             )
@@ -164,6 +175,7 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
         RoundedCardContainer {
             FeatureCard(
                 title = stringResource(R.string.setup_privacy_policy),
+                modifier = Modifier.link("setup_privacy_policy"),
                 iconRes = R.drawable.rounded_policy_24,
                 onClick = { openUrl(context, PRIVACY_URL) },
             )
@@ -189,11 +201,13 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
             RoundedCardContainer {
                 FeatureCard(
                     title = stringResource(R.string.btn_reset_onboarding),
+                    modifier = Modifier.link("reset_onboarding"),
                     iconRes = R.drawable.rounded_refresh_24,
                     onClick = viewModel::resetOnboarding,
                 )
                 FeatureCard(
                     title = stringResource(R.string.btn_clear_search_history),
+                    modifier = Modifier.link("clear_search_history"),
                     iconRes = R.drawable.rounded_search_24,
                     onClick = {
                         viewModel.clearRecentApps()
@@ -219,6 +233,7 @@ fun PermissionsContent(viewModel: IslandViewModel) {
             IslandPermission.entries.filter { it.isNeeded }.forEach { permission ->
                 PermissionCard(
                     permission = permission,
+                    modifier = Modifier.link(permission.name.lowercase()),
                     isGranted = viewModel.has(permission),
                     onChanged = viewModel::refreshPermissions,
                 )

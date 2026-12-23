@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,7 @@ import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.DuoBatteryLevels
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -35,6 +37,7 @@ fun BatteryColorOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_battery_alert_24,
                 title = stringResource(R.string.duo_battery_low_color_title),
+                modifier = Modifier.link("battery_low_color"),
                 isChecked = viewModel.isDuoBatteryLowColorEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -53,6 +56,7 @@ fun BatteryColorOptions(
                             level = viewModel.duoBatteryLowLevel.intValue,
                             range = (DuoBatteryLevels.MIN + 1)..DuoBatteryLevels.MAX,
                             onLevelChange = viewModel::setDuoBatteryLowLevel,
+                            linkKey = "battery_low_level",
                         )
                     }
                     ColorSwatchPicker(
@@ -60,6 +64,7 @@ fun BatteryColorOptions(
                         onColorSelected = { hex ->
                             viewModel.setDuoBatteryLowColor(hex)
                         },
+                        modifier = Modifier.link("battery_low_color_picker"),
                     )
                 }
             }
@@ -72,6 +77,7 @@ fun BatteryColorOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_battery_android_frame_alert_24,
                 title = stringResource(R.string.duo_battery_critical_color_title),
+                modifier = Modifier.link("battery_critical_color"),
                 isChecked = viewModel.isDuoBatteryCriticalColorEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -90,6 +96,7 @@ fun BatteryColorOptions(
                             level = viewModel.duoBatteryCriticalLevel.intValue,
                             range = DuoBatteryLevels.MIN..(DuoBatteryLevels.MAX - 1),
                             onLevelChange = viewModel::setDuoBatteryCriticalLevel,
+                            linkKey = "battery_critical_level",
                         )
                     }
                     ColorSwatchPicker(
@@ -97,6 +104,7 @@ fun BatteryColorOptions(
                         onColorSelected = { hex ->
                             viewModel.setDuoBatteryCriticalColor(hex)
                         },
+                        modifier = Modifier.link("battery_critical_color_picker"),
                     )
                 }
             }
@@ -110,6 +118,7 @@ fun BatteryColorOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_battery_android_frame_plus_24,
                 title = stringResource(R.string.duo_battery_power_save_color_title),
+                modifier = Modifier.link("battery_power_save_color"),
                 isChecked = viewModel.isDuoBatteryPowerSaveColorEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -126,6 +135,7 @@ fun BatteryColorOptions(
                     onColorSelected = { hex ->
                         viewModel.setDuoBatteryPowerSaveColor(hex)
                     },
+                    modifier = Modifier.link("battery_power_save_color_picker"),
                 )
             }
         }
@@ -138,6 +148,7 @@ fun BatteryColorOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_bolt_24,
                 title = stringResource(R.string.duo_battery_charging_color_title),
+                modifier = Modifier.link("battery_charging_color"),
                 isChecked = viewModel.isDuoBatteryChargingColorEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -155,6 +166,7 @@ fun BatteryColorOptions(
                         viewModel.setDuoBatteryChargingColor(hex)
                     },
                     allowAuto = true,
+                    modifier = Modifier.link("battery_charging_color_picker"),
                 )
             }
         }
@@ -167,6 +179,7 @@ fun BatteryColorOptions(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_battery_android_frame_6_24,
                     title = stringResource(R.string.island_battery_idle_color_title),
+                    modifier = Modifier.link("battery_idle_color"),
                     isChecked = viewModel.isIslandBatteryIdleColorEnabled.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -183,6 +196,7 @@ fun BatteryColorOptions(
                         onColorSelected = { hex ->
                             viewModel.setIslandBatteryIdleColor(hex)
                         },
+                        modifier = Modifier.link("battery_idle_color_picker"),
                     )
                 }
             }
@@ -196,10 +210,12 @@ private fun LevelSlider(
     level: Int,
     range: IntRange,
     onLevelChange: (Int) -> Unit,
+    linkKey: String,
 ) {
     val view = LocalView.current
     ConfigSliderItem(
         title = title,
+        modifier = Modifier.link(linkKey),
         value = level.toFloat(),
         onValueChange = {
             HapticUtil.performUIHaptic(view)

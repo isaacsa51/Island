@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.ui.core.cards.FeatureCard
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.features.display.ISLAND_SUB_PAGES
+import com.sameerasw.island.ui.links.linkTo
+import com.sameerasw.island.ui.navigation.IslandRoute
+import com.sameerasw.island.ui.navigation.LinkPlace
 
 @Composable
 fun BehaviorTab(selectedPage: String?, onOpenPage: (String) -> Unit) {
@@ -16,6 +19,7 @@ fun BehaviorTab(selectedPage: String?, onOpenPage: (String) -> Unit) {
             FeatureCard(
                 title = stringResource(titleRes),
                 iconRes = iconRes,
+                modifier = LinkPlace.of(IslandRoute.Page(id))?.let { Modifier.linkTo(it.path) } ?: Modifier,
                 onClick = { onOpenPage(id) },
                 isSelected = id == selectedPage,
             )

@@ -37,6 +37,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.bridge.api.IslandBridgeContract
+import com.sameerasw.island.ui.links.LinkOpener
+import com.sameerasw.island.ui.links.link
 import kotlinx.coroutines.launch
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
@@ -89,6 +91,7 @@ fun IslandProvidersSection(onChanged: () -> Unit = {}) {
         IconToggleItem(
             iconRes = R.drawable.rounded_apps_24,
             title = stringResource(R.string.island_providers_title),
+            modifier = Modifier.link("providers"),
             showToggle = false,
             onClick = {
                 HapticUtil.performVirtualKeyHaptic(view)
@@ -130,6 +133,7 @@ fun IslandProvidersSection(onChanged: () -> Unit = {}) {
                     IconToggleItem(
                         leadingIcon = ProviderAppIcon(provider.packageName),
                         title = provider.label,
+                        modifier = Modifier.link("app_${provider.packageName}", LinkOpener.NONE),
                         isChecked = remember(refresh, provider.packageName) { trust.isEnabled(provider.packageName) },
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -149,6 +153,7 @@ fun IslandProvidersSection(onChanged: () -> Unit = {}) {
                     IconToggleItem(
                         iconRes = known.iconRes,
                         title = stringResource(known.nameRes),
+                        modifier = Modifier.link("app_${known.packageName}", LinkOpener.NONE),
                         showToggle = false,
                         onClick = {
                             HapticUtil.performVirtualKeyHaptic(view)

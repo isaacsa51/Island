@@ -28,6 +28,7 @@ import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +63,7 @@ fun IslandStarlinkOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_dock_24,
                     title = stringResource(R.string.island_starlink_compact_title),
+                    modifier = Modifier.link("starlink_compact"),
                     isChecked = showInCompact,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -77,6 +79,7 @@ fun IslandStarlinkOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_palette_24,
                         title = stringResource(R.string.island_time_chip_title),
+                        modifier = Modifier.link("time_chip"),
                         isChecked = chip,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -88,6 +91,7 @@ fun IslandStarlinkOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_starlink_status_color_title),
+                    modifier = Modifier.link("starlink_status_color"),
                     isChecked = statusColor,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -103,6 +107,7 @@ fun IslandStarlinkOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_speed_24,
                         title = stringResource(R.string.island_starlink_speeds_title),
+                        modifier = Modifier.link("starlink_speeds"),
                         isChecked = showSpeeds,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -134,7 +139,7 @@ fun IslandStarlinkOptionsBottomSheet(
                         },
                         labelProvider = { labels[it].orEmpty() },
                         title = R.string.island_starlink_speed_mode_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("starlink_speed_mode"),
                     )
                     AnimatedVisibility(
                         visible = speedMode == StarlinkSpeedFormat.MODE_DOWN || speedMode == StarlinkSpeedFormat.MODE_UP,
@@ -144,6 +149,7 @@ fun IslandStarlinkOptionsBottomSheet(
                         IconToggleItem(
                             iconRes = R.drawable.rounded_visibility_off_24,
                             title = stringResource(R.string.island_starlink_hide_arrow_title),
+                            modifier = Modifier.link("starlink_hide_arrow"),
                             isChecked = hideArrow,
                             onCheckedChange = {
                                 HapticUtil.performVirtualKeyHaptic(view)
@@ -174,7 +180,7 @@ fun IslandStarlinkOptionsBottomSheet(
                         },
                         labelProvider = { unitLabels[it].orEmpty() },
                         title = R.string.island_starlink_unit_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().link("starlink_unit"),
                     )
                     AnimatedVisibility(
                         visible = speedUnit == StarlinkSpeedFormat.UNIT_MBPS,
@@ -184,6 +190,7 @@ fun IslandStarlinkOptionsBottomSheet(
                         IconToggleItem(
                             iconRes = R.drawable.rounded_visibility_off_24,
                             title = stringResource(R.string.island_starlink_hide_unit_title),
+                            modifier = Modifier.link("starlink_hide_unit"),
                             isChecked = hideUnit,
                             onCheckedChange = {
                                 HapticUtil.performVirtualKeyHaptic(view)

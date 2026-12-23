@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.animation.PathInterpolator
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,8 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
-import com.sameerasw.island.data.config.ConfigGallery
 import com.sameerasw.island.ui.components.SplashLogoHandoff
+import com.sameerasw.island.ui.navigation.IslandLink
+import com.sameerasw.island.ui.navigation.IslandLinks
 import com.sameerasw.island.ui.navigation.IslandNavigationViewModel
 import com.sameerasw.island.ui.screens.IslandMainScreen
 import com.sameerasw.island.ui.theme.IslandTheme
@@ -66,7 +68,12 @@ class MainActivity : ComponentActivity() {
         // Recents delivers the old link again
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val link = intent.data ?: return
-        navigation.galleryConfigId = ConfigGallery.idFromLink(link.scheme, link.host, link.pathSegments) ?: return
+        when (val target = IslandLinks.parse(link.scheme, link.host, link.pathSegments)) {
+            is IslandLink.Config -> navigation.galleryConfigId = target.id
+            is IslandLink.Setting -> navigation.pendingLink = target.path
+            IslandLink.App -> Unit
+            null -> Toast.makeText(this, R.string.link_unsupported, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun applyEdgeToEdge() {
@@ -77,6 +84,7 @@ class MainActivity : ComponentActivity() {
     private fun exitSplash(provider: SplashScreenViewProvider) {
         val finish = {
             provider.remove()
+            navigation.isSplashDone = true
             // Removing the splash can reset it
             applyEdgeToEdge()
         }

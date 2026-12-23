@@ -23,6 +23,7 @@ import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +57,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_android_wifi_3_bar_24,
                     title = stringResource(R.string.island_network_activity_title),
+                    modifier = Modifier.link("network_activity"),
                     isChecked = activity,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -66,6 +68,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_vpn_key_24,
                     title = stringResource(R.string.icon_vpn),
+                    modifier = Modifier.link("icon_vpn"),
                     usesEssentials = true,
                     isChecked = vpn,
                     onCheckedChange = {
@@ -77,6 +80,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_signal_cellular_alt_24,
                     title = stringResource(R.string.island_show_signal_title),
+                    modifier = Modifier.link("show_signal"),
                     isChecked = enabled,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -87,6 +91,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_android_wifi_3_bar_24,
                     title = stringResource(R.string.island_signal_wifi_title),
+                    modifier = Modifier.link("signal_wifi"),
                     isChecked = wifi,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -98,6 +103,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                     IconToggleItem(
                         iconRes = R.drawable.rounded_android_cell_dual_5_bar_alert_24,
                         title = stringResource(R.string.island_signal_low_only_title),
+                        modifier = Modifier.link("signal_low_only"),
                         isChecked = lowOnly,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)

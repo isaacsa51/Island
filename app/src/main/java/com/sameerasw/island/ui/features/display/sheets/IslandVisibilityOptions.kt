@@ -29,6 +29,7 @@ import com.sameerasw.island.ui.components.menus.SegmentedDropdownMenuItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.core.sheets.IslandBottomSheet
+import com.sameerasw.island.ui.links.link
 import com.sameerasw.island.utils.HapticUtil
 
 @Composable
@@ -54,6 +55,7 @@ fun IslandVisibilityOptions(
         IslandModeDropdownItem(
             iconRes = R.drawable.rounded_lock_24,
             title = stringResource(lockTitleRes),
+            modifier = Modifier.link("lock_mode"),
             selected = lockMode,
             options =
                 listOf(
@@ -71,6 +73,7 @@ fun IslandVisibilityOptions(
         IslandModeDropdownItem(
             iconRes = R.drawable.rounded_home_24,
             title = stringResource(R.string.island_launcher_mode_title),
+            modifier = Modifier.link("launcher_mode"),
             selected = launcherMode,
             options =
                 listOf(
@@ -86,6 +89,7 @@ fun IslandVisibilityOptions(
         IslandModeDropdownItem(
             iconRes = R.drawable.rounded_mobile_rotate_24,
             title = stringResource(R.string.island_rotation_mode_title),
+            modifier = Modifier.link("rotation_mode"),
             selected = rotationMode,
             options =
                 listOf(
@@ -103,6 +107,7 @@ fun IslandVisibilityOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_calendar_today_24,
                 title = stringResource(R.string.island_brief_only_title),
+                modifier = Modifier.link("brief_only"),
                 isChecked = briefOnly,
                 enabled = settings.isIslandBriefEnabled(),
                 onCheckedChange = {
@@ -118,6 +123,7 @@ fun IslandVisibilityOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_bubble_24,
                 title = stringResource(R.string.island_show_in_bubble_title),
+                modifier = Modifier.link("show_in_bubble"),
                 isChecked = bubbled,
                 enabled = settings.isIslandSecondaryBubbleEnabled(),
                 onCheckedChange = {
@@ -131,6 +137,7 @@ fun IslandVisibilityOptions(
             IconToggleItem(
                 iconRes = R.drawable.rounded_palette_24,
                 title = stringResource(R.string.island_time_chip_title),
+                modifier = Modifier.link("time_chip"),
                 isChecked = chip,
                 onCheckedChange = {
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -174,6 +181,7 @@ fun IslandEntryOptionsBottomSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_settings_24,
                         title = moreSettingsTitle,
+                        modifier = Modifier.link("more_settings"),
                         showToggle = false,
                         onClick = {
                             HapticUtil.performVirtualKeyHaptic(view)
