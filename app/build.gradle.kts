@@ -94,8 +94,8 @@ android {
         applicationId = "com.sameerasw.island"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
 
         buildConfigField("boolean", "DEV_BUILD", "false")
 
@@ -112,6 +112,19 @@ android {
             applicationIdSuffix = ".debug"
             matchingFallbacks += listOf("debug")
         }
+
+//        optimized dev build
+//           debug {
+//              isMinifyEnabled = true
+//              isShrinkResources = true
+//              isDebuggable = false
+//              buildConfigField("boolean", "DEV_BUILD", "false")
+//              proguardFiles(
+//                  getDefaultProguardFile("proguard-android-optimize.txt"),
+//                  "proguard-rules.pro"
+//              )
+//           }
+//        end
 
         release {
             isMinifyEnabled = true
