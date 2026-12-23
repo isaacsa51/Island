@@ -174,8 +174,8 @@ fun IslandMainScreen(
         onPauseOrDispose {}
     }
 
-    val tabs = IslandTab.entries
-    val defaultPage = IslandTab.from(appearance.defaultTab).ordinal
+    val tabs = remember(appearance.duo) { IslandTab.shown(appearance.duo) }
+    val defaultPage = tabs.indexOf(IslandTab.from(appearance.defaultTab)).coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = defaultPage) { tabs.size }
     val tabSwitchProgress = remember { Animatable(1f) }
     var tabSwitchDirection by remember { mutableFloatStateOf(1f) }
@@ -211,7 +211,7 @@ fun IslandMainScreen(
         } else {
             // The switch that turns Island on is at the top of the first tab
             navigation.popToHome()
-            scope.launch { jumpToTab(IslandTab.PLUGINS.ordinal) }
+            scope.launch { jumpToTab(tabs.indexOf(IslandTab.PLUGINS)) }
         }
     }
 
@@ -250,7 +250,7 @@ fun IslandMainScreen(
                         ToolbarItem(
                             iconRes = tab.icon,
                             labelRes = tab.title,
-                            onClick = { scope.launch { jumpToTab(tab.ordinal) } },
+                            onClick = { scope.launch { jumpToTab(tabs.indexOf(tab)) } },
                             effect = tab.effect,
                             onIconPlaced = if (isLogo) { bounds -> splash.targetBounds = bounds } else null,
                             iconAlpha = if (isLogo) { { splash.toolbarLogoAlpha.floatValue } } else null,
@@ -363,6 +363,7 @@ fun IslandMainScreen(
                                                 selectedPage = (route as? IslandRoute.Page)?.id.takeIf { paneLayout != null },
                                                 onOpenPage = { navigation.navigate(IslandRoute.Page(it)) },
                                             )
+                                            IslandTab.DUO -> DuoTab(viewModel)
                                             IslandTab.SETTINGS -> SettingsTab(
                                                 viewModel = viewModel,
                                                 onOpenPermissions = { navigation.navigate(IslandRoute.Permissions) },

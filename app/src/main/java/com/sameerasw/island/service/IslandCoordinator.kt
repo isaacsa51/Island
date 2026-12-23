@@ -231,7 +231,9 @@ class IslandCoordinator(
         settings.isIslandAlwaysGesturesEnabled() && settings.isIslandAlwaysGesturesPortraitOnlyEnabled() && isLandscape
 
     private fun syncGestureHitbox() {
-        val wanted = alwaysGesturesActive() || (controller.isDismissed && !gesturesBlockedByOrientation())
+        val duoTakesTap = settings.isDuoOnlyWhenIslandDismissed() &&
+            !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
+        val wanted = alwaysGesturesActive() || (controller.isDismissed && !duoTakesTap && !gesturesBlockedByOrientation())
         windowHost.setAlwaysGestures(running && wanted && !isContentSuppressed)
     }
 
@@ -356,6 +358,8 @@ class IslandCoordinator(
         onCameraOccupiedChanged?.invoke(occupied)
     }
 
+    var onLauncherChanged: ((Boolean) -> Unit)? = null
+
     var onDismissedChanged: ((Boolean) -> Unit)? = null
     private var lastDismissed = false
 
@@ -465,6 +469,7 @@ class IslandCoordinator(
         IslandShade.close()
         applyOwnerAppHiding()
         onLauncher = packageName in launcherPackages
+        onLauncherChanged?.invoke(onLauncher)
         applyVisibilityRules()
     }
 
@@ -1290,7 +1295,9 @@ class IslandCoordinator(
             IslandSettings.KEY_ISLAND_KEEP_IN_FULLSCREEN, IslandSettings.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
             IslandSettings.KEY_ISLAND_HIDE_PORTRAIT,
             IslandSettings.KEY_ISLAND_HIDE_LANDSCAPE -> updateState()
-            IslandSettings.KEY_ISLAND_ALWAYS_GESTURES, IslandSettings.KEY_ISLAND_ALWAYS_GESTURES_PORTRAIT_ONLY -> syncGestureHitbox()
+            IslandSettings.KEY_ISLAND_ALWAYS_GESTURES, IslandSettings.KEY_ISLAND_ALWAYS_GESTURES_PORTRAIT_ONLY,
+            IslandSettings.KEY_SHOW_DUO, IslandSettings.KEY_DUO_ENABLED, IslandSettings.KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED,
+            IslandSettings.KEY_DUO_ISLAND_COMBINED -> syncGestureHitbox()
             IslandSettings.KEY_ISLAND_DISMISSIBLE -> {
                 if (!settings.isIslandDismissibleEnabled()) controller.restoreIsland()
                 if (running) applyConfig()

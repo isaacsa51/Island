@@ -35,7 +35,10 @@ object IslandConfigFile {
         IslandSettings.KEY_ISLAND_PREVIEW_STAGE,
     )
 
-    private val retired = setOf("island_statusbar_aware_width", "island_statusbar_aware_width_reset_v1")
+    private val retired = setOf("island_statusbar_aware_width", "island_statusbar_aware_width_reset_v1", "duo_known_display_profiles")
+
+    // Usually turned off in Essentials once this app takes over
+    private val switches = setOf(IslandSettings.KEY_ISLAND_ENABLED, IslandSettings.KEY_DUO_ENABLED)
 
     fun isPortable(key: String): Boolean = key !in deviceState
 
@@ -69,8 +72,7 @@ object IslandConfigFile {
             ?: return ConfigReadResult.Failure(ConfigError.INVALID)
         root.section(IslandSettings.PREFS_NAME)?.let { return backup(it, ::isPortable) }
         root.section(ESSENTIALS_SECTION)?.let { section ->
-            // Island is usually turned off in Essentials once this app takes over
-            return backup(section) { it != IslandSettings.KEY_ISLAND_ENABLED && acceptsFromEssentials(it) }
+            return backup(section) { it !in switches && acceptsFromEssentials(it) }
         }
         return shared(root)
     }

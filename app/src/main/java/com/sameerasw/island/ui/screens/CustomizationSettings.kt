@@ -163,11 +163,12 @@ private fun ToolbarBottomSheet(onDismissRequest: () -> Unit) {
             RoundedCardContainer {
                 AppearanceToggle(R.string.setting_swipe_tabs_title, R.drawable.rounded_touch_app_24, IslandSettings.KEY_SWIPE_TABS, appearance.swipeTabs)
                 AppearanceToggle(R.string.toolbar_show_tab_names, R.drawable.rounded_label_24, IslandSettings.KEY_TOOLBAR_LABELS, appearance.toolbarLabels)
-                val tabLabels = IslandTab.entries.associateWith { stringResource(it.title) }
+                val tabs = IslandTab.shown(appearance.duo)
+                val tabLabels = tabs.associateWith { stringResource(it.title) }
                 TitledPicker(R.string.label_default_tab) {
                     SegmentedPicker(
-                        items = IslandTab.entries,
-                        selectedItem = IslandTab.from(appearance.defaultTab),
+                        items = tabs,
+                        selectedItem = IslandTab.from(appearance.defaultTab).takeIf { it in tabs } ?: IslandTab.PLUGINS,
                         onItemSelected = { AppAppearance.edit { putString(IslandSettings.KEY_DEFAULT_TAB, it.name) } },
                         labelProvider = { tabLabels.getValue(it) },
                         title = R.string.label_default_tab,

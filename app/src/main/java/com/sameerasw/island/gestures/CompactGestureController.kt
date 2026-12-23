@@ -12,11 +12,26 @@ import com.sameerasw.island.utils.media.MusicSessionUtil
 import com.sameerasw.island.services.handlers.SoundModeHandler
 import kotlinx.coroutines.CoroutineScope
 
+interface SlideSettings {
+    val mode: String
+    val track: Boolean
+    val inverted: Boolean
+    val showsVolumePanel: Boolean
+}
+
+private class IslandSlideSettings(private val settings: IslandSettings) : SlideSettings {
+    override val mode get() = settings.getIslandSlideMode()
+    override val track get() = settings.isIslandSlideTrackEnabled()
+    override val inverted get() = settings.isIslandSlideInvertDirectionEnabled()
+    override val showsVolumePanel = true
+}
+
 class CompactGestureController(
     private val context: Context,
     private val settings: IslandSettings,
     private val scope: () -> CoroutineScope?,
     private val openBrief: () -> Unit,
+    private val slides: SlideSettings = IslandSlideSettings(settings),
 ) : CompactGestures {
     private val brightness by lazy { LinearBrightness(context) }
     private val audioManager by lazy { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
@@ -36,8 +51,8 @@ class CompactGestureController(
 
     override val slideMode: SlideMode
         get() {
-            if (settings.isIslandSlideTrackEnabled() && musicPlaying) return SlideMode.Track
-            return when (settings.getIslandSlideMode()) {
+            if (slides.track && musicPlaying) return SlideMode.Track
+            return when (slides.mode) {
                 "volume" -> SlideMode.Volume
                 "brightness" -> SlideMode.Brightness
                 "sound_mode" -> SlideMode.SoundMode
@@ -59,7 +74,7 @@ class CompactGestureController(
             SlideMode.Volume -> audioManager.adjustStreamVolume(
                 AudioManager.STREAM_MUSIC,
                 if (forward) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER,
-                AudioManager.FLAG_SHOW_UI,
+                if (slides.showsVolumePanel) AudioManager.FLAG_SHOW_UI else 0,
             )
             else -> {}
         }
@@ -106,7 +121,7 @@ class CompactGestureController(
     override fun trackForward(dx: Float): Boolean = forward(dx)
 
     private fun forward(dx: Float): Boolean {
-        val inverted = settings.isIslandSlideInvertDirectionEnabled()
+        val inverted = slides.inverted
         return if (inverted) dx < 0f else dx > 0f
     }
 

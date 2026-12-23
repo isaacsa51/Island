@@ -33,7 +33,7 @@ class EssentialsConfigCompatibilityTest {
     @Test
     fun everyIslandSettingIsRestoredFromAnEssentialsBackup() {
         val local = setOf(
-            "onboarding_done", "developer_mode", "toolbar_labels", "default_tab", "mac_battery_level", "mac_battery_is_charging", "airsync_mac_connected",
+            "onboarding_done", "developer_mode", "toolbar_labels", "default_tab", "show_duo", "mac_battery_level", "mac_battery_is_charging", "airsync_mac_connected",
             "island_preview_ring", "island_preview_stage",
         )
         val ignored = islandKeys.filter { !IslandConfigFile.acceptsFromEssentials(it) && it !in local }
@@ -53,7 +53,10 @@ class EssentialsConfigCompatibilityTest {
                 "island_statusbar_aware_width":{"type":"Boolean","value":true},
                 "marquee_speed":{"type":"String","value":"slow"},
                 "app_lock_enabled":{"type":"Boolean","value":true},
-                "duo_enabled":{"type":"Boolean","value":true}
+                "duo_enabled":{"type":"Boolean","value":true},
+                "duo_known_display_profiles":{"type":"StringSet","value":["1080x2400"]},
+                "duo_ring_radius":{"type":"Float","value":1.25},
+                "duo_tap_action":{"type":"String","value":"{}"}
             },"link_prefs":{},"diy_automations_prefs":{}}""",
         )
         assertTrue(result.replacesAll)
@@ -65,6 +68,8 @@ class EssentialsConfigCompatibilityTest {
                 "island_camera_size@1080x2400@portrait" to 1f,
                 "island_calendar_hidden_events" to setOf("a", "b"),
                 "marquee_speed" to "slow",
+                "duo_ring_radius" to 1.25f,
+                "duo_tap_action" to "{}",
             ),
             result.values,
         )

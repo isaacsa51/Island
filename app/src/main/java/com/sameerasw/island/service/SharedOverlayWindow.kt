@@ -31,6 +31,7 @@ object SharedOverlayWindow {
     private var focusable = false
     private var windowRect: Rect? = null
     private val entries = LinkedHashMap<Layer, Entry>()
+    private val reaches = HashMap<Layer, Int>()
     private val handler = Handler(Looper.getMainLooper())
     private var rootAddedAt = 0L
     private var verifyAttempts = 0
@@ -58,6 +59,7 @@ object SharedOverlayWindow {
             val index = if (layer == Layer.Island) 0 else host.childCount
             host.addView(entry.view, index, childParams(entry))
         }
+        applyReach()
         return true
     }
 
@@ -85,6 +87,7 @@ object SharedOverlayWindow {
         val host = root ?: return false
         val index = if (layer == Layer.Island) 0 else host.childCount
         host.addView(view, index, childParams(entry))
+        applyReach()
         return true
     }
 
@@ -93,6 +96,7 @@ object SharedOverlayWindow {
         if (current == null) return
         if (view != null && current.view !== view) return
         val entry = entries.remove(layer) ?: return
+        reaches.remove(layer)
         val host = root
         if (host != null) {
             try {
@@ -100,10 +104,24 @@ object SharedOverlayWindow {
             } catch (_: Exception) {
             }
         }
-        if (entries.isEmpty()) dropWindow()
+        if (entries.isEmpty()) dropWindow() else applyReach()
     }
 
     fun isAttached(layer: Layer): Boolean = entries.containsKey(layer)
+
+    // How far down a layer draws, or null for the whole screen. A smaller window needs much less memory
+    fun setReach(layer: Layer, height: Int?) {
+        if (height == null) reaches.remove(layer) else reaches[layer] = height
+        applyReach()
+    }
+
+    private fun applyReach() {
+        if (focusable || root == null) return
+        val (width, height) = screenSize()
+        val needed = entries.keys.map { reaches[it] ?: height }.maxOrNull() ?: return
+        val target = if (needed >= height) null else Rect(0, 0, width, needed)
+        if (target != windowRect) setWindowRect(target, focusable = false)
+    }
 
     fun setRect(layer: Layer, rect: Rect?) {
         val entry = entries[layer] ?: return

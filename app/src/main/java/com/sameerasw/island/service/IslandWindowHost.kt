@@ -58,7 +58,7 @@ class IslandWindowHost(
     private val density get() = context.resources.displayMetrics.density
     private val settleTouchWindow = Runnable { layoutTouchWindow() }
     private val shrinkWindow = Runnable { shrinkToRest() }
-    private var windowRestRect: Rect? = null
+    private var restingHeight: Int? = null
     private var touching = false
     private val touchPad get() = (8 * density).roundToInt()
 
@@ -102,7 +102,7 @@ class IslandWindowHost(
         if (textInput == active) return
         textInput = active
         if (composeView == null) return
-        windowRestRect = null
+        restingHeight = null
         composeView?.removeCallbacks(shrinkWindow)
         val rect = currentRect() ?: return
         drawRect = rect
@@ -123,9 +123,9 @@ class IslandWindowHost(
     // The pill only needs the top of the screen, and a full screen window holds several full screen buffers
     private fun growWindow() {
         if (composeView == null || textInput) return
-        if (windowRestRect != null) {
-            windowRestRect = null
-            SharedOverlayWindow.setWindowRect(null, focusable = false)
+        if (restingHeight != null) {
+            restingHeight = null
+            SharedOverlayWindow.setReach(SharedOverlayWindow.Layer.Island, null)
         }
         scheduleShrink()
     }
@@ -144,14 +144,10 @@ class IslandWindowHost(
     }
 
     private fun shrinkToRest() {
-        val geo = geometry ?: return
         if (composeView == null || !canRest()) return
         val height = restHeight()
-        if (height >= geo.screenHeight) return
-        val rect = Rect(0, 0, geo.screenWidth, height)
-        if (rect == windowRestRect) return
-        windowRestRect = rect
-        SharedOverlayWindow.setWindowRect(rect, focusable = false)
+        restingHeight = height
+        SharedOverlayWindow.setReach(SharedOverlayWindow.Layer.Island, height)
     }
 
     fun onShadeOpenChanged() = growWindow()
@@ -177,8 +173,8 @@ class IslandWindowHost(
     fun onTargetBoundsChanged(bounds: IntRect) {
         if (targetBounds == bounds) return
         targetBounds = bounds
-        val rest = windowRestRect
-        if (rest != null && bounds.bottom + REST_MARGIN_DP * density > rest.height()) growWindow() else scheduleShrink()
+        val rest = restingHeight
+        if (rest != null && bounds.bottom + REST_MARGIN_DP * density > rest) growWindow() else scheduleShrink()
         val host = composeView
         host?.removeCallbacks(settleTouchWindow)
         if (host == null || !touchAdded) layoutTouchWindow() else host.postDelayed(settleTouchWindow, TOUCH_SETTLE_MS)
@@ -187,9 +183,9 @@ class IslandWindowHost(
     fun detach() {
         composeView?.removeCallbacks(settleTouchWindow)
         composeView?.removeCallbacks(shrinkWindow)
-        if (textInput || windowRestRect != null) SharedOverlayWindow.setWindowRect(null, focusable = false)
+        if (textInput) SharedOverlayWindow.setWindowRect(null, focusable = false)
         textInput = false
-        windowRestRect = null
+        restingHeight = null
         touching = false
         removeTouchWindow()
         removeGestureWindow()

@@ -61,6 +61,56 @@ class IslandSettings(
         const val KEY_BATTERY_SHOW_PERCENTAGE = "battery_show_percentage"
         const val KEY_BATTERY_WIDGET_MAX_DEVICES = "battery_widget_max_devices"
         const val KEY_MARQUEE_SPEED = "marquee_speed"
+        const val KEY_SHOW_DUO = "show_duo"
+        const val KEY_DUO_ENABLED = "duo_enabled"
+        const val KEY_DUO_ISLAND_COMBINED = "duo_island_combined"
+        const val KEY_DUO_ISLAND_COMBINED_MODE = "duo_island_combined_mode"
+        const val DUO_ISLAND_COMBINED_MODE_SINGLE = "single"
+        const val DUO_ISLAND_COMBINED_MODE_DYNAMIC = "dynamic"
+        const val KEY_DUO_TAP_FOR_BRIEF = "duo_tap_for_brief"
+        const val KEY_DUO_HIDE_ON_SHADE = "duo_hide_on_shade"
+        const val KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED = "duo_show_when_island_dismissed"
+        const val KEY_DUO_KEEP_IN_FULLSCREEN = "duo_keep_in_fullscreen"
+        const val KEY_DUO_DISABLE_INTERACTIONS_IN_FULLSCREEN = "duo_disable_interactions_in_fullscreen"
+        const val KEY_DUO_USE_AUTO_DETECT = "duo_use_auto_detect"
+        const val KEY_DUO_CAMERA_OFFSET_X = "duo_camera_offset_x"
+        const val KEY_DUO_CAMERA_OFFSET_Y = "duo_camera_offset_y"
+        const val KEY_DUO_CAMERA_SIZE = "duo_camera_size"
+        const val KEY_DUO_ORIENTATION_PROFILES = "duo_orientation_profiles"
+        const val KEY_DUO_HIDE_PORTRAIT = "duo_hide_portrait"
+        const val KEY_DUO_HIDE_LANDSCAPE = "duo_hide_landscape"
+        const val KEY_DUO_ARC_THICKNESS = "duo_arc_thickness"
+        const val KEY_DUO_DOT_SIZE = "duo_dot_size"
+        const val KEY_DUO_OUTLINE_ENABLED = "duo_outline_enabled"
+        const val KEY_DUO_OUTLINE_THICKNESS = "duo_outline_thickness"
+        const val KEY_DUO_OUTLINE_OPACITY = "duo_outline_opacity"
+        const val KEY_DUO_SHADOW = "duo_shadow"
+        const val KEY_DUO_OUTLINE_COLOR_MODE = "duo_outline_color_mode"
+        const val DUO_OUTLINE_AUTO = 0
+        const val DUO_OUTLINE_DARK = 1
+        const val DUO_OUTLINE_LIGHT = 2
+        const val KEY_DUO_RING_RADIUS = "duo_ring_radius"
+        const val KEY_DUO_TIME_TEXT_SCALE = "duo_time_text_scale"
+        const val KEY_DUO_SHOW_BATTERY = "duo_show_battery"
+        const val KEY_DUO_SHOW_BATTERY_PERCENTAGE = "duo_show_battery_percentage"
+        const val KEY_DUO_BATTERY_PERCENTAGE_ONLY_COLORED = "duo_battery_percentage_only_colored"
+        const val KEY_DUO_BATTERY_CHARGING_ANIMATION_LOOP = "duo_battery_charging_animation_loop"
+        const val KEY_DUO_SHOW_NETWORKS = "duo_show_networks"
+        const val KEY_DUO_DIFFERENTIATE_WIFI = "duo_differentiate_wifi"
+        const val KEY_DUO_SHOW_TIME = "duo_show_time"
+        const val KEY_DUO_HIDE_TIME_ON_LAUNCHER = "duo_hide_time_on_launcher"
+        const val KEY_DUO_SHOW_MEDIA = "duo_show_media"
+        const val KEY_DUO_ROTATE_ALBUM_ART = "duo_rotate_album_art"
+        const val KEY_DUO_SHOW_PROGRESS = "duo_show_progress"
+        const val KEY_DUO_SHOW_FLASHLIGHT = "duo_show_flashlight"
+        const val KEY_DUO_HIDE_WHEN_LOCKED = "duo_hide_when_locked"
+        const val KEY_DUO_USE_MATERIAL_YOU = "duo_use_material_you"
+        const val KEY_DUO_MATCH_ISLAND_COLORS = "duo_match_island_colors"
+        const val KEY_DUO_CUSTOM_COLOR = "duo_custom_color"
+        const val KEY_DUO_SLIDE_MODE = "duo_slide_mode"
+        const val KEY_DUO_SLIDE_TRACK = "duo_slide_track"
+        const val KEY_DUO_SLIDE_INVERT_DIRECTION = "duo_slide_invert_direction"
+
         const val KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED = "duo_battery_charging_color_enabled"
         const val KEY_DUO_BATTERY_CHARGING_COLOR = "duo_battery_charging_color"
         const val KEY_DUO_BATTERY_POWER_SAVE_COLOR_ENABLED = "duo_battery_power_save_color_enabled"
@@ -649,6 +699,81 @@ class IslandSettings(
     fun setIslandHiddenInCurrentOrientation(hidden: Boolean) =
         setCameraHidden(if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
             KEY_ISLAND_HIDE_LANDSCAPE else KEY_ISLAND_HIDE_PORTRAIT, hidden)
+
+    fun isDuoEnabled(): Boolean = getBoolean(KEY_SHOW_DUO, false) && getBoolean(KEY_DUO_ENABLED, false)
+    fun isDuoIslandCombinedSetting(): Boolean = getBoolean(KEY_DUO_ISLAND_COMBINED, false)
+    fun isDuoHideOnShadeEnabled(): Boolean = getBoolean(KEY_DUO_HIDE_ON_SHADE, false)
+    fun isDuoShowWhenIslandDismissedEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED, false)
+    fun isDuoOnlyWhenIslandDismissed(): Boolean =
+        isDuoEnabled() && isDuoShowWhenIslandDismissedEnabled() &&
+            isIslandEnabled() && isIslandDismissibleEnabled() &&
+            !isDuoIslandCombinedSetting()
+    fun isDuoKeepInFullscreenEnabled(): Boolean = getBoolean(KEY_DUO_KEEP_IN_FULLSCREEN, false)
+    fun isDuoDisableInteractionsInFullscreenEnabled(): Boolean = getBoolean(KEY_DUO_DISABLE_INTERACTIONS_IN_FULLSCREEN, false)
+    fun getDuoIslandCombinedMode(): String =
+        if (getString(KEY_DUO_ISLAND_COMBINED_MODE, null) == DUO_ISLAND_COMBINED_MODE_DYNAMIC) DUO_ISLAND_COMBINED_MODE_DYNAMIC else DUO_ISLAND_COMBINED_MODE_SINGLE
+    fun setDuoIslandCombinedMode(mode: String) = putString(KEY_DUO_ISLAND_COMBINED_MODE, mode)
+    fun isDuoIslandCombined(): Boolean = isDuoIslandCombinedSetting() && isDuoEnabled() && isIslandEnabled()
+    fun isDuoTapForBriefEnabled(): Boolean = getBoolean(KEY_DUO_TAP_FOR_BRIEF, false)
+    fun isDuoTapForBriefActive(): Boolean = isDuoTapForBriefEnabled() && isDuoIslandCombined() && isIslandBriefEnabled()
+    fun isDuoAutoDetectEnabled(): Boolean = getDisplayBoolean(KEY_DUO_USE_AUTO_DETECT, true)
+    fun setDuoAutoDetectEnabled(enabled: Boolean) = putDisplayBoolean(KEY_DUO_USE_AUTO_DETECT, enabled)
+    fun isDuoOrientationProfilesEnabled(): Boolean = getBoolean(KEY_DUO_ORIENTATION_PROFILES, false)
+    fun isDuoHiddenInCurrentOrientation(): Boolean =
+        if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            getCameraHidden(KEY_DUO_HIDE_LANDSCAPE, false)
+        else getCameraHidden(KEY_DUO_HIDE_PORTRAIT, false)
+    fun setDuoHiddenInCurrentOrientation(hidden: Boolean) =
+        setCameraHidden(if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            KEY_DUO_HIDE_LANDSCAPE else KEY_DUO_HIDE_PORTRAIT, hidden)
+    private fun getDuoPlacementFloat(baseKey: String, default: Float): Float =
+        getCameraPlacementFloat(baseKey, default, isDuoOrientationProfilesEnabled())
+    private fun setDuoPlacementFloat(baseKey: String, value: Float) {
+        setCameraPlacementFloat(baseKey, value, isDuoOrientationProfilesEnabled())
+    }
+    fun getDuoCameraOffsetX(): Float = getDuoPlacementFloat(KEY_DUO_CAMERA_OFFSET_X, 50f)
+    fun setDuoCameraOffsetX(value: Float) = setDuoPlacementFloat(KEY_DUO_CAMERA_OFFSET_X, value)
+    fun getDuoCameraOffsetY(): Float = getDuoPlacementFloat(KEY_DUO_CAMERA_OFFSET_Y, 3f)
+    fun setDuoCameraOffsetY(value: Float) = setDuoPlacementFloat(KEY_DUO_CAMERA_OFFSET_Y, value)
+    fun getDuoCameraSize(): Float = getDuoPlacementFloat(KEY_DUO_CAMERA_SIZE, 1.0f)
+    fun setDuoCameraSize(value: Float) = setDuoPlacementFloat(KEY_DUO_CAMERA_SIZE, value)
+    fun getDuoArcThickness(): Float = getFloat(KEY_DUO_ARC_THICKNESS, 4f)
+    fun setDuoArcThickness(value: Float) = putFloat(KEY_DUO_ARC_THICKNESS, value)
+    fun getDuoDotSize(): Float = getFloat(KEY_DUO_DOT_SIZE, 4f)
+    fun setDuoDotSize(value: Float) = putFloat(KEY_DUO_DOT_SIZE, value)
+    fun getDuoRingRadius(): Float = getFloat(KEY_DUO_RING_RADIUS, 1.0f)
+    fun setDuoRingRadius(value: Float) = putFloat(KEY_DUO_RING_RADIUS, value)
+    fun getDuoTimeTextScale(): Float = getFloat(KEY_DUO_TIME_TEXT_SCALE, 1.0f)
+    fun setDuoTimeTextScale(value: Float) = putFloat(KEY_DUO_TIME_TEXT_SCALE, value)
+    fun isDuoShowBatteryEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_BATTERY, true)
+    fun isDuoShowBatteryPercentageEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_BATTERY_PERCENTAGE, false)
+    fun isDuoBatteryPercentageOnlyColoredEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_PERCENTAGE_ONLY_COLORED, false)
+    fun isDuoBatteryChargingAnimationLoopEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_CHARGING_ANIMATION_LOOP, false)
+    fun isDuoShowNetworksEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_NETWORKS, true)
+    fun isDuoDifferentiateWifiEnabled(): Boolean = getBoolean(KEY_DUO_DIFFERENTIATE_WIFI, true)
+    fun isDuoShowTimeEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_TIME, false)
+    fun isDuoHideTimeOnLauncherEnabled(): Boolean = getBoolean(KEY_DUO_HIDE_TIME_ON_LAUNCHER, false)
+    fun isDuoShowMediaEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_MEDIA, true)
+    fun isDuoRotateAlbumArtEnabled(): Boolean = getBoolean(KEY_DUO_ROTATE_ALBUM_ART, false)
+    fun isDuoShowProgressEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_PROGRESS, true)
+    fun isDuoShowFlashlightEnabled(): Boolean = getBoolean(KEY_DUO_SHOW_FLASHLIGHT, true)
+    fun isDuoHideWhenLockedEnabled(): Boolean = getBoolean(KEY_DUO_HIDE_WHEN_LOCKED, false)
+    fun isDuoShadowEnabled(): Boolean = getBoolean(KEY_DUO_SHADOW, false)
+    fun isDuoOutlineEnabled(): Boolean = getBoolean(KEY_DUO_OUTLINE_ENABLED, false)
+    fun getDuoOutlineThickness(): Float = getFloat(KEY_DUO_OUTLINE_THICKNESS, 1.5f)
+    fun setDuoOutlineThickness(value: Float) = putFloat(KEY_DUO_OUTLINE_THICKNESS, value)
+    fun getDuoOutlineColorMode(): Int = getInt(KEY_DUO_OUTLINE_COLOR_MODE, DUO_OUTLINE_AUTO)
+    fun setDuoOutlineColorMode(value: Int) = putInt(KEY_DUO_OUTLINE_COLOR_MODE, value)
+    fun getDuoOutlineOpacity(): Float = getFloat(KEY_DUO_OUTLINE_OPACITY, 0.8f)
+    fun setDuoOutlineOpacity(value: Float) = putFloat(KEY_DUO_OUTLINE_OPACITY, value)
+    fun isDuoUseMaterialYouEnabled(): Boolean = getBoolean(KEY_DUO_USE_MATERIAL_YOU, true)
+    fun isDuoMatchIslandColorsEnabled(): Boolean = getBoolean(KEY_DUO_MATCH_ISLAND_COLORS, false)
+    fun getDuoCustomColor(): String = getString(KEY_DUO_CUSTOM_COLOR, "#FFFFFF") ?: "#FFFFFF"
+    fun setDuoCustomColor(colorHex: String) = putString(KEY_DUO_CUSTOM_COLOR, colorHex)
+    fun getDuoSlideMode(): String = getString(KEY_DUO_SLIDE_MODE, "none") ?: "none"
+    fun setDuoSlideMode(mode: String) = putString(KEY_DUO_SLIDE_MODE, mode)
+    fun isDuoSlideTrackEnabled(): Boolean = getBoolean(KEY_DUO_SLIDE_TRACK, false)
+    fun isDuoSlideInvertDirectionEnabled(): Boolean = getBoolean(KEY_DUO_SLIDE_INVERT_DIRECTION, false)
 
     fun isDuoBatteryChargingColorEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED, true)
     fun setDuoBatteryChargingColorEnabled(enabled: Boolean) = putBoolean(KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED, enabled)

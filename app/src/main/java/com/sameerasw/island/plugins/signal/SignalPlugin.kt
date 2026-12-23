@@ -10,7 +10,6 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.provider.Settings
@@ -315,26 +314,8 @@ class SignalPlugin : BaseIslandPlugin() {
         )
     }
 
-    private fun readWifiLevel(caps: NetworkCapabilities): Int {
-        val wifi = context.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        var rssi: Int? = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) rssi = (caps.transportInfo as? WifiInfo)?.rssi
-        if (rssi == null || rssi <= -127) {
-            @Suppress("DEPRECATION")
-            rssi = try {
-                wifi?.connectionInfo?.rssi
-            } catch (_: Exception) {
-                null
-            }
-        }
-        if (rssi == null || rssi <= -127) return 0
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wifi != null) {
-            wifi.calculateSignalLevel(rssi).coerceIn(0, 4)
-        } else {
-            @Suppress("DEPRECATION")
-            WifiManager.calculateSignalLevel(rssi, 5).coerceIn(0, 4)
-        }
-    }
+    private fun readWifiLevel(caps: NetworkCapabilities): Int =
+        NetworkUtil.wifiLevel(context.getSystemService(Context.WIFI_SERVICE) as? WifiManager, caps) ?: 0
 
     companion object {
         const val KEY = "signal"

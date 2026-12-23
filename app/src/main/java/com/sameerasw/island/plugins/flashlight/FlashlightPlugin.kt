@@ -3,12 +3,10 @@ package com.sameerasw.island.plugins.flashlight
 import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.ui.components.islandAccent
 
-import com.sameerasw.island.utils.DeviceUtils
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
 import android.hardware.camera2.CameraManager
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -55,6 +53,8 @@ import com.sameerasw.island.ui.components.RollingText
 import com.sameerasw.island.ui.components.CameraRow
 import com.sameerasw.island.ui.components.IslandIcon
 import com.sameerasw.island.utils.FlashlightUtil
+import com.sameerasw.island.utils.TorchMonitor
+import com.sameerasw.island.utils.TorchState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -64,65 +64,35 @@ class FlashlightPlugin : BaseIslandPlugin() {
     override val settingKeys = setOf(IslandSettings.KEY_ISLAND_SHOW_FLASHLIGHT)
 
     private val cameraManager by lazy { context.getSystemService(Context.CAMERA_SERVICE) as CameraManager }
-    private var cameraId: String? = null
-    private var torchOn = false
-    private var percent = 100
+    private var torch: TorchState? = null
     private var fadeJob: Job? = null
-    private var startJob: Job? = null
-
-    private val callback = object : CameraManager.TorchCallback() {
-        override fun onTorchModeChanged(id: String, enabled: Boolean) {
-            if (ctx == null || id != cameraId) return
-            torchOn = enabled
-            refresh()
-        }
-
-        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-        override fun onTorchStrengthLevelChanged(id: String, level: Int) {
-            if (ctx == null || id != cameraId) return
-            percent = toPercent(level)
-            render()
-        }
-    }
+    private var torchJob: Job? = null
 
     override fun onStart() {
-        if (DeviceUtils.isTorchAccessRestricted()) return
-        startJob = ctx?.scope?.launch {
-            cameraId = FlashlightUtil.warmUp(context)
-            try {
-                cameraManager.registerTorchCallback(callback, ctx!!.mainHandler)
-            } catch (_: Exception) {
+        torchJob = ctx?.scope?.launch {
+            TorchMonitor.states(context).collect {
+                torch = it
+                render()
             }
         }
     }
 
     override fun onStop() {
-        startJob?.cancel()
+        torchJob?.cancel()
         fadeJob?.cancel()
-        if (DeviceUtils.isTorchAccessRestricted()) return
-        try {
-            cameraManager.unregisterTorchCallback(callback)
-        } catch (_: Exception) {
-        }
+        torch = null
     }
 
-    override fun refresh() {
-        val id = cameraId
-        if (ctx != null && id != null && torchOn) percent = toPercent(FlashlightUtil.getCurrentLevel(context, id))
-        render()
-    }
-
-    private fun maxLevel(): Int = cameraId?.let { FlashlightUtil.getMaxLevel(context, it) } ?: 1
-
-    private fun toPercent(level: Int): Int = (level * 100f / maxLevel().coerceAtLeast(1)).toInt().coerceIn(1, 100)
+    override fun refresh() = render()
 
     private fun render() {
-        if (ctx == null || !torchOn || cameraId == null || !settings.isIslandShowFlashlightEnabled()) {
+        val state = torch?.takeIf { it.on }
+        if (ctx == null || state == null || !settings.isIslandShowFlashlightEnabled()) {
             publish(null)
             return
         }
-        val levels = maxLevel() > 1
-        val value = percent
+        val levels = state.adjustable
+        val value = state.percent
         val percentText = "$value%"
         publish(
             IslandItem(
@@ -168,10 +138,10 @@ class FlashlightPlugin : BaseIslandPlugin() {
     }
 
     private fun setFraction(fraction: Float) {
-        val id = cameraId ?: return
+        val id = torch?.cameraId ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         fadeJob?.cancel()
-        val max = maxLevel()
+        val max = torch?.maxLevel ?: return
         try {
             cameraManager.turnOnTorchWithStrengthLevel(id, (fraction * max).toInt().coerceIn(1, max))
         } catch (_: Exception) {
@@ -179,7 +149,7 @@ class FlashlightPlugin : BaseIslandPlugin() {
     }
 
     private fun turnOff() {
-        val id = cameraId ?: return
+        val id = torch?.cameraId ?: return
         val fade = AppProcess.preferences(context).getBoolean("flashlight_fade_enabled", false)
         if (fade && FlashlightUtil.isIntensitySupported(context, id)) {
             fadeJob?.cancel()

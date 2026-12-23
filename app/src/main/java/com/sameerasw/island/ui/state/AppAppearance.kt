@@ -25,6 +25,7 @@ data class AppearanceSettings(
     val swipeTabs: Boolean = true,
     val toolbarLabels: Boolean = true,
     val defaultTab: String? = null,
+    val duo: Boolean = false,
 )
 
 object AppAppearance {
@@ -72,5 +73,6 @@ object AppAppearance {
         swipeTabs = prefs.getBoolean(IslandSettings.KEY_SWIPE_TABS, true),
         toolbarLabels = prefs.getBoolean(IslandSettings.KEY_TOOLBAR_LABELS, true),
         defaultTab = prefs.getString(IslandSettings.KEY_DEFAULT_TAB, null),
+        duo = prefs.getBoolean(IslandSettings.KEY_SHOW_DUO, false),
     )
 }

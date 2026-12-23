@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,15 +37,19 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.data.config.ConfigError
 import com.sameerasw.island.tiles.IslandTileService
 import com.sameerasw.island.ui.components.AboutCard
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.openUrl
 import com.sameerasw.island.ui.core.cards.FeatureCard
+import com.sameerasw.island.ui.core.cards.IconToggleItem
+import com.sameerasw.island.ui.core.cards.LocalPastelIcons
 import com.sameerasw.island.ui.core.cards.PermissionCard
 import com.sameerasw.island.ui.core.containers.RoundedCardContainer
 import com.sameerasw.island.ui.modifiers.AppRipple
+import com.sameerasw.island.ui.state.AppAppearance
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.utils.IslandPermission
 import com.sameerasw.island.viewmodels.IslandViewModel
@@ -94,6 +99,19 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                     title = stringResource(R.string.feat_qs_tiles_title),
                     iconRes = R.drawable.rounded_widgets_24,
                     onClick = { requestTile(context) },
+                )
+            }
+        }
+        CompositionLocalProvider(LocalPastelIcons provides true) {
+            RoundedCardContainer {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_duo_24,
+                    title = stringResource(R.string.duo_title),
+                    isChecked = AppAppearance.settings.duo,
+                    onCheckedChange = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        AppAppearance.edit { putBoolean(IslandSettings.KEY_SHOW_DUO, it) }
+                    },
                 )
             }
         }

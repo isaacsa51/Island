@@ -18,12 +18,14 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.duo.DuoController
 import com.sameerasw.island.utils.BubbleWindowDetector
 import com.sameerasw.island.utils.VolumePanelDetector
 import java.util.concurrent.atomic.AtomicBoolean
 
 class IslandAccessibilityService : AccessibilityService() {
     private var coordinator: IslandCoordinator? = null
+    private var duo: DuoController? = null
 
     private val keyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
     private val powerManager by lazy { getSystemService(PowerManager::class.java) }
@@ -49,9 +51,14 @@ class IslandAccessibilityService : AccessibilityService() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> coordinator?.setShadeExpanded(false)
+                Intent.ACTION_SCREEN_ON -> duo?.setScreenOff(false)
+                Intent.ACTION_SCREEN_OFF -> {
+                    setShadeExpanded(false)
+                    duo?.setScreenOff(true)
+                }
                 Intent.ACTION_USER_PRESENT -> {
                     lastUnlockAt = SystemClock.elapsedRealtime()
+                    duo?.onUserPresent()
                     windowHandler.removeCallbacks(recheckShade)
                     windowHandler.postDelayed(recheckShade, UNLOCK_SHADE_GRACE_MS + 100)
                 }
@@ -68,9 +75,16 @@ class IslandAccessibilityService : AccessibilityService() {
                 onVisibilityChanged = LiveUpdateSnoozer::onIslandVisibility
                 onDismissedChanged = {
                     dismissed = it
+                    duo?.setIslandDismissed(it)
                     reportState()
                 }
+                onCameraOccupiedChanged = { duo?.setIslandVisible(it) }
+                onExpandedChanged = { duo?.setIslandExpanded(it) }
+                onLauncherChanged = { duo?.setOnLauncher(it) }
             }
+        }
+        duo?.restart() ?: run {
+            duo = DuoController(this, openBrief = ::openBrief, showIsland = ::showDismissed)
         }
         if (!settingsRegistered) {
             settings.registerOnSharedPreferenceChangeListener(settingsListener)
@@ -82,6 +96,7 @@ class IslandAccessibilityService : AccessibilityService() {
             registerReceiver(
                 screenReceiver,
                 IntentFilter().apply {
+                    addAction(Intent.ACTION_SCREEN_ON)
                     addAction(Intent.ACTION_SCREEN_OFF)
                     addAction(Intent.ACTION_USER_PRESENT)
                 },
@@ -108,6 +123,7 @@ class IslandAccessibilityService : AccessibilityService() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         coordinator?.onConfigurationChanged()
+        duo?.onConfigurationChanged()
     }
 
     override fun onDestroy() {
@@ -118,6 +134,8 @@ class IslandAccessibilityService : AccessibilityService() {
         windowThread.quitSafely()
         uiHandler.removeCallbacksAndMessages(null)
         coordinator?.onDestroy()
+        duo?.destroy()
+        duo = null
         LiveUpdateSnoozer.release()
         coordinator = null
         EssentialsBridge.reportState(running = false, dismissible = false, dismissed = false)
@@ -173,9 +191,17 @@ class IslandAccessibilityService : AccessibilityService() {
                 isShadeVisible(snapshot)
         }.getOrDefault(false)
         uiHandler.post {
-            fullscreen?.let { coordinator?.setFullscreen(it) }
-            coordinator?.setShadeExpanded(shadeExpanded)
+            fullscreen?.let {
+                coordinator?.setFullscreen(it)
+                duo?.setFullscreen(it)
+            }
+            setShadeExpanded(shadeExpanded)
         }
+    }
+
+    private fun setShadeExpanded(expanded: Boolean) {
+        coordinator?.setShadeExpanded(expanded)
+        duo?.setShadeExpanded(expanded)
     }
 
     private fun isShadeVisible(windows: List<AccessibilityWindowInfo>): Boolean {
