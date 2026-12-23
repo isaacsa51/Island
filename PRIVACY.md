@@ -36,7 +36,12 @@ If you also allow Essentials here, it shows Conscious gate, Caffeinate and your 
 
 ## Network use
 
-Island only makes its own network requests to a Starlink dish on your local network, and only when you turn that feature on. Links you tap open in another app, which has its own privacy policy.
+Island only makes its own network requests in two cases, and only when you choose to:
+
+- **Starlink:** to a dish on your local network, when you turn that feature on.
+- **Configs from the website:** when you open a shared config in Island, it downloads that file from sameerasw.com. As with any website, the server receives your IP address. None of your settings are sent.
+
+Links you tap open in another app, which has its own privacy policy.
 
 ## What is stored
 

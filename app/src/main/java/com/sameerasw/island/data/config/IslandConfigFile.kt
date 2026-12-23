@@ -18,7 +18,9 @@ sealed interface ConfigReadResult {
         val replacesAll: Boolean,
         val fromEssentials: Boolean = false,
     ) : ConfigReadResult {
-        val groups: List<ImportGroup> get() = values.keys.mapTo(HashSet()) { ImportGroup.of(it).first() }.sorted()
+        val groups: List<ImportGroup> get() = values.keys.mapTo(HashSet()) { groupsOf(it).first() }.sorted()
+
+        fun groupsOf(key: String): Set<ImportGroup> = if (replacesAll) ImportGroup.of(key) else ImportGroup.ofShared(key)
     }
 
     data class Failure(val error: ConfigError) : ConfigReadResult
@@ -30,6 +32,9 @@ object IslandConfigFile {
     const val SHARED_FORMAT = "essentials-config"
     const val SHARED_SCHEMA = 1
     const val SHARED_FEATURE = "Island"
+
+    // Features on the website this app has, and what their settings start with
+    private val sharedFeatures = mapOf(SHARED_FEATURE to "island_", "Duo" to "duo_")
 
     private val gson = GsonBuilder().setPrettyPrinting().create()
 
@@ -58,7 +63,7 @@ object IslandConfigFile {
     fun write(values: Map<String, Any?>, versionName: String, versionCode: Int): String {
         val portable = values.toSortedMap().filterKeys(::isPortable)
         val entries = portable.mapNotNull { (key, value) -> value?.let(::entryOf)?.let { key to it } }.toMap()
-        val shared = portable.mapNotNull { (key, value) ->
+        val shared = portable.filterKeys { it.startsWith(sharedFeatures.getValue(SHARED_FEATURE)) }.mapNotNull { (key, value) ->
             SharedSettingSchema.clean(key, gson.toJsonTree(value))?.let(::entryOf)?.let { key to it }
         }.toMap()
         return gson.toJson(
@@ -90,7 +95,7 @@ object IslandConfigFile {
 
     // What importing changes. Only the chosen features are touched, and all of them when groups is null
     fun changes(config: ConfigReadResult.Success, current: Set<String>, groups: Set<ImportGroup>?): ConfigChanges {
-        fun chosen(key: String) = groups == null || ImportGroup.of(key).any { it in groups }
+        fun chosen(key: String) = groups == null || config.groupsOf(key).any { it in groups }
         val values = config.values.filterKeys(::chosen)
         val removed: Set<String> = if (!config.replacesAll) {
             emptySet()
@@ -100,7 +105,7 @@ object IslandConfigFile {
                 key !in values && key !in switches && chosen(key) && if (config.fromEssentials) acceptsFromEssentials(key) else isPortable(key)
             }
         }
-        val showDuo = config.fromEssentials && ImportGroup.DUO in config.groups && (groups == null || ImportGroup.DUO in groups)
+        val showDuo = (config.fromEssentials || !config.replacesAll) && ImportGroup.DUO in config.groups && (groups == null || ImportGroup.DUO in groups)
         return ConfigChanges(if (showDuo) values + (IslandSettings.KEY_SHOW_DUO to true) else values, removed)
     }
 
@@ -117,10 +122,10 @@ object IslandConfigFile {
         val schema = runCatching { root.get("schema").asInt }.getOrNull()
             ?: return ConfigReadResult.Failure(ConfigError.INVALID)
         if (schema > SHARED_SCHEMA) return ConfigReadResult.Failure(ConfigError.NEWER_SCHEMA)
-        if (root.text("feature") != SHARED_FEATURE) return ConfigReadResult.Failure(ConfigError.WRONG_FEATURE)
+        val prefix = sharedFeatures[root.text("feature")] ?: return ConfigReadResult.Failure(ConfigError.WRONG_FEATURE)
         val data = root.section("data") ?: return ConfigReadResult.Failure(ConfigError.INVALID)
         // Per-display values belong to the phone that shared them
-        val values = data.entrySet().filter { '@' !in it.key && acceptsFromEssentials(it.key) }.mapNotNull { (key, element) ->
+        val values = data.entrySet().filter { '@' !in it.key && it.key.startsWith(prefix) && it.key !in switches && acceptsFromEssentials(it.key) }.mapNotNull { (key, element) ->
             (element as? JsonObject)?.get("value")?.let { SharedSettingSchema.clean(key, it) }?.let { key to it }
         }.toMap()
         if (values.isEmpty()) return ConfigReadResult.Failure(ConfigError.EMPTY)

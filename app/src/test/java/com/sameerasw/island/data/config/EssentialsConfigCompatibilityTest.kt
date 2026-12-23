@@ -91,11 +91,28 @@ class EssentialsConfigCompatibilityTest {
     }
 
     @Test
+    fun readsSharedDuoConfig() {
+        val result = success(
+            shared(
+                """"duo_ring_radius":{"type":"Float","value":9.0},
+                "duo_show_time":{"type":"Boolean","value":true},
+                "duo_enabled":{"type":"Boolean","value":true},
+                "duo_tap_action":{"type":"String","value":"{}"},
+                "duo_camera_size@1080x2400":{"type":"Float","value":1.0},
+                "island_show_media":{"type":"Boolean","value":true}""",
+                feature = "Duo",
+            ),
+        )
+        assertFalse(result.replacesAll)
+        assertEquals(mapOf("duo_ring_radius" to 1.6f, "duo_show_time" to true), result.values)
+    }
+
+    @Test
     fun rejectsOtherFiles() {
         val media = """"island_show_media":{"type":"Boolean","value":true}"""
         assertEquals(ConfigError.INVALID, failure("not json"))
         assertEquals(ConfigError.INVALID, failure("{}"))
-        assertEquals(ConfigError.WRONG_FEATURE, failure(shared(media, feature = "Duo")))
+        assertEquals(ConfigError.WRONG_FEATURE, failure(shared(media, feature = "Statusbar icons")))
         assertEquals(ConfigError.NEWER_SCHEMA, failure(shared(media, schema = 2)))
         assertEquals(ConfigError.EMPTY, failure(shared("")))
         assertEquals(ConfigError.EMPTY, failure("""{"essentials_prefs":{"app_lock_enabled":{"type":"Boolean","value":true}}}"""))
@@ -118,7 +135,7 @@ class EssentialsConfigCompatibilityTest {
     @Test
     fun exportIsAlsoASharedEssentialsConfig() {
         val json = IslandConfigFile.write(
-            mapOf("island_enabled" to true, "island_max_items" to 3, "island_media_excluded_apps" to "[]"),
+            mapOf("island_enabled" to true, "island_max_items" to 3, "island_media_excluded_apps" to "[]", "duo_ring_radius" to 1f),
             "1.0",
             1,
         )

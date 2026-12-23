@@ -79,6 +79,7 @@ import com.sameerasw.island.ui.components.SeasonalEffectsOverlay
 import com.sameerasw.island.ui.components.SplashLogoHandoff
 import com.sameerasw.island.ui.components.ToolbarItem
 import com.sameerasw.island.ui.components.rememberPullTitleHeaderState
+import com.sameerasw.island.ui.core.sheets.GalleryConfigSheet
 import com.sameerasw.island.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.island.ui.features.display.ISLAND_DURATION_FEATURE_ID
@@ -399,6 +400,10 @@ fun IslandMainScreen(
                     logoAlpha = { splash.welcomeLogoAlpha.floatValue },
                     onFinish = viewModel::finishOnboarding,
                 )
+            }
+
+            navigation.galleryConfigId?.takeIf { viewModel.isOnboardingDone.value }?.let { id ->
+                GalleryConfigSheet(configId = id, viewModel = viewModel, onDismissRequest = { navigation.galleryConfigId = null })
             }
         }
     }

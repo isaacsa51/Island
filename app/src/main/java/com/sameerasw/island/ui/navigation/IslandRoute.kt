@@ -42,6 +42,9 @@ class IslandNavigationViewModel : ViewModel() {
         private set
     var isTwoPane = false
 
+    // Opened from the website, and shown once onboarding is done
+    var galleryConfigId by mutableStateOf<String?>(null)
+
     fun navigate(route: IslandRoute) {
         if (isTwoPane) popToHome()
         if (backStack.lastOrNull() != route) {

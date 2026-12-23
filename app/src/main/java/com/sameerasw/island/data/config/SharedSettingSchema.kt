@@ -164,13 +164,51 @@ object SharedSettingSchema {
                 )
             }
 
+    private val duoToggles =
+        listOf(
+            "island_combined", "tap_for_brief", "hide_on_shade", "show_when_island_dismissed", "keep_in_fullscreen",
+            "disable_interactions_in_fullscreen", "use_auto_detect", "orientation_profiles", "hide_portrait",
+            "hide_landscape", "outline_enabled", "shadow", "show_battery", "show_battery_percentage",
+            "battery_percentage_only_colored", "battery_charging_color_enabled", "battery_charging_animation_loop",
+            "battery_power_save_color_enabled", "battery_low_color_enabled", "battery_critical_color_enabled",
+            "show_networks", "differentiate_wifi", "show_time", "hide_time_on_launcher", "show_media",
+            "rotate_album_art", "show_progress", "show_flashlight", "hide_when_screen_off",
+            "hide_when_screen_off_only_idle", "hide_when_locked", "use_material_you", "match_island_colors", "adaptive_contrast",
+            "slide_track", "slide_invert_direction",
+        )
+
+    // Gesture actions are left out, since Essentials keeps and runs those
+    private val duo: Map<String, SharedSettingSpec> =
+        duoToggles.associateWith { Bool } +
+            mapOf(
+                "camera_offset_x" to FloatRange(0f, 100f),
+                "camera_offset_y" to FloatRange(0f, 20f),
+                "camera_size" to FloatRange(0.05f, 2f),
+                "arc_thickness" to FloatRange(0.5f, 10f),
+                "dot_size" to FloatRange(0.5f, 8f),
+                "ring_radius" to FloatRange(0.1f, 1.6f),
+                "time_text_scale" to FloatRange(0.7f, 1.6f),
+                "outline_thickness" to FloatRange(0.5f, 6f),
+                "outline_opacity" to FloatRange(0.1f, 1f),
+                "outline_color_mode" to IntRange(0, 2),
+                "battery_low_level" to IntRange(2, 99),
+                "battery_critical_level" to IntRange(1, 98),
+                "battery_charging_color" to HexColor(allowAuto = true),
+                "battery_power_save_color" to HexColor(),
+                "battery_low_color" to HexColor(),
+                "battery_critical_color" to HexColor(),
+                "custom_color" to HexColor(),
+                "slide_mode" to slideModes,
+                "island_combined_mode" to choice("single", "dynamic"),
+            )
+
     internal val specs: Map<String, SharedSettingSpec> =
-        island.mapKeys { "island_${it.key}" }
+        island.mapKeys { "island_${it.key}" } + duo.mapKeys { "duo_${it.key}" }
 
     fun specOf(key: String): SharedSettingSpec? {
         val base = key.substringBefore('@')
         if (key.length > base.length) {
-            if (!base.startsWith("island_")) return null
+            if (!base.startsWith("island_") && !base.startsWith("duo_")) return null
             if (!displaySuffix.matches(key.substring(base.length + 1))) return null
         }
         return specs[base]

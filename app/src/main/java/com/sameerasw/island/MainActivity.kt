@@ -1,6 +1,7 @@
 package com.sameerasw.island
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -16,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
+import com.sameerasw.island.data.config.ConfigGallery
 import com.sameerasw.island.ui.components.SplashLogoHandoff
 import com.sameerasw.island.ui.navigation.IslandNavigationViewModel
 import com.sameerasw.island.ui.screens.IslandMainScreen
@@ -40,6 +42,7 @@ class MainActivity : ComponentActivity() {
         applyEdgeToEdge()
         splashScreen.setKeepOnScreenCondition { !isReady || SystemClock.uptimeMillis() - splashStart < splashMinMs }
         splashScreen.setOnExitAnimationListener(::exitSplash)
+        if (savedInstanceState == null) openLink(intent)
         setContent {
             IslandTheme {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -51,6 +54,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openLink(intent)
+    }
+
+    private fun openLink(intent: Intent) {
+        // Recents delivers the old link again
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val link = intent.data ?: return
+        navigation.galleryConfigId = ConfigGallery.idFromLink(link.scheme, link.host, link.pathSegments) ?: return
     }
 
     private fun applyEdgeToEdge() {

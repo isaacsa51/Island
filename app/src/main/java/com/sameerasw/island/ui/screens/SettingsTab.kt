@@ -30,6 +30,7 @@ import com.sameerasw.island.R
 import com.sameerasw.island.bridge.BridgeState
 import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.data.config.ConfigGallery
 import com.sameerasw.island.ui.components.AboutCard
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.openUrl
@@ -153,6 +154,11 @@ fun SettingsTab(viewModel: IslandViewModel, onOpenPermissions: () -> Unit) {
                 title = stringResource(R.string.btn_import_config),
                 iconRes = R.drawable.rounded_download_24,
                 onClick = { runCatching { importer.launch(arrayOf(CONFIG_MIME, "text/plain", "application/octet-stream")) } },
+            )
+            FeatureCard(
+                title = stringResource(R.string.config_gallery_browse),
+                iconRes = R.drawable.rounded_photo_library_24,
+                onClick = { openUrl(context, ConfigGallery.BROWSE_URL) },
             )
         }
         RoundedCardContainer {

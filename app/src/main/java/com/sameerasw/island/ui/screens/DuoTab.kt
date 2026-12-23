@@ -23,6 +23,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,34 +65,42 @@ private class DuoOptions(val settings: IslandSettings) {
     private val flags = mutableStateMapOf<String, Boolean>()
     private val levels = mutableStateMapOf<String, Float>()
     private val texts = mutableStateMapOf<String, String>()
+    private var version by mutableIntStateOf(0)
 
-    fun flag(key: String, default: Boolean = false): Boolean = flags[key] ?: settings.getBoolean(key, default)
+    private inline fun <T> stored(read: () -> T): T {
+        version
+        return read()
+    }
+
+    fun flag(key: String, default: Boolean = false): Boolean = stored { flags[key] ?: settings.getBoolean(key, default) }
 
     fun setFlag(key: String, value: Boolean) {
         flags[key] = value
         settings.putBoolean(key, value)
     }
 
-    // The tile and Essentials can switch Duo while this tab is open
-    fun refreshEnabled() {
-        flags[IslandSettings.KEY_DUO_ENABLED] = settings.getBoolean(IslandSettings.KEY_DUO_ENABLED, false)
+    // The tile, Essentials and imports can change these while this tab is open
+    fun reread(key: String?) {
+        val base = key?.substringBefore('@')
+        listOf(flags, levels, texts).forEach { if (base == null) it.clear() else it.remove(base) }
+        version++
     }
 
-    fun flag(key: String, read: IslandSettings.() -> Boolean): Boolean = flags[key] ?: settings.read()
+    fun flag(key: String, read: IslandSettings.() -> Boolean): Boolean = stored { flags[key] ?: settings.read() }
 
     fun setFlag(key: String, value: Boolean, write: IslandSettings.(Boolean) -> Unit) {
         flags[key] = value
         settings.write(value)
     }
 
-    fun level(key: String, read: IslandSettings.() -> Float): Float = levels[key] ?: settings.read()
+    fun level(key: String, read: IslandSettings.() -> Float): Float = stored { levels[key] ?: settings.read() }
 
     fun setLevel(key: String, value: Float, write: IslandSettings.(Float) -> Unit) {
         levels[key] = value
         settings.write(value)
     }
 
-    fun text(key: String, read: IslandSettings.() -> String): String = texts[key] ?: settings.read()
+    fun text(key: String, read: IslandSettings.() -> String): String = stored { texts[key] ?: settings.read() }
 
     fun setText(key: String, value: String, write: IslandSettings.(String) -> Unit) {
         texts[key] = value
@@ -117,7 +126,7 @@ fun DuoTab(viewModel: IslandViewModel) {
         val options = remember { DuoOptions(IslandSettings(context)) }
         DisposableEffect(options) {
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                if (key == IslandSettings.KEY_DUO_ENABLED) options.refreshEnabled()
+                options.reread(key)
             }
             options.settings.registerOnSharedPreferenceChangeListener(listener)
             onDispose { options.settings.unregisterOnSharedPreferenceChangeListener(listener) }

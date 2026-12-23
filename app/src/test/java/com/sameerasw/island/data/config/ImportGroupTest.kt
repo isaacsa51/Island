@@ -47,6 +47,24 @@ class ImportGroupTest {
     }
 
     @Test
+    fun sharedDuoConfigOnlySplitsOffPlacement() {
+        val config = ConfigReadResult.Success(
+            mapOf("duo_battery_low_color" to "#FFEB3B", "duo_ring_radius" to 1.2f, "duo_camera_size" to 0.4f),
+            replacesAll = false,
+        )
+        assertEquals(listOf(ImportGroup.PLACEMENT, ImportGroup.DUO), config.groups)
+
+        val changes = IslandConfigFile.changes(config, emptySet(), setOf(ImportGroup.DUO))
+        assertEquals(setOf("duo_battery_low_color", "duo_ring_radius", "show_duo"), changes.values.keys)
+    }
+
+    @Test
+    fun sharedIslandConfigLeavesTheDuoTabAlone() {
+        val config = ConfigReadResult.Success(mapOf("island_max_width" to 320f), replacesAll = false)
+        assertFalse("show_duo" in IslandConfigFile.changes(config, emptySet(), groups = null).values)
+    }
+
+    @Test
     fun sharedBatteryColoursAloneAreNotDuo() {
         val config = fromEssentials.copy(values = mapOf("duo_battery_low_color" to "#FFEB3B"))
         assertEquals(listOf(ImportGroup.PLUGINS), config.groups)

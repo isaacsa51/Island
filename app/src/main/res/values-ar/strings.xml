@@ -649,4 +649,6 @@
     <string name="setup_essentials_text">Essentials is on this phone. Once connected, Island can hide status bar icons, run your custom actions and bring over your settings.</string>
     <string name="setup_continue">متابعة</string>
     <string name="duo_adaptive_contrast_title">تباين تكيّفي</string>
+    <string name="config_gallery_browse">Browse the Gallery</string>
+    <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
 </resources>

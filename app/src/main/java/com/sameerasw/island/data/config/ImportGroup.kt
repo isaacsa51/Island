@@ -28,6 +28,18 @@ enum class ImportGroup(@StringRes val title: Int, @DrawableRes val icon: Int) {
             return setOf(prefixes.firstOrNull { base.startsWith(it.first) }?.second ?: PLUGINS)
         }
 
+        // A shared Duo config is all about Duo, but where the ring sits may not fit another phone
+        fun ofShared(key: String): Set<ImportGroup> = when {
+            key in DUO_PLACEMENT -> setOf(PLACEMENT)
+            key.startsWith("duo_") -> setOf(DUO)
+            else -> of(key)
+        }
+
+        private val DUO_PLACEMENT = setOf(
+            "duo_use_auto_detect", "duo_camera_offset_x", "duo_camera_offset_y", "duo_camera_size", "duo_orientation_profiles",
+            "duo_hide_portrait", "duo_hide_landscape",
+        )
+
         // Both the island's battery and Duo's ring use these
         private val SHARED_BATTERY = listOf(
             "duo_battery_charging_color", "duo_battery_power_save_color", "duo_battery_low_", "duo_battery_critical_",
