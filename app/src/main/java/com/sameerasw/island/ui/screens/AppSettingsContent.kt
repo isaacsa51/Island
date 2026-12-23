@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val SOURCE_URL = "https://github.com/sameerasw/island"
-private const val PRIVACY_URL = "$SOURCE_URL/blob/main/PRIVACY.md"
+private const val PRIVACY_URL = "https://www.sameerasw.com/island/privacy"
 private const val CONFIG_FILE_NAME = "island-config.json"
 private const val CONFIG_MIME = "application/json"
 

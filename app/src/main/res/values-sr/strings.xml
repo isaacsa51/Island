@@ -204,4 +204,18 @@
     <string name="duo_shadow_title">Сенка</string>
     <string name="island_inline_peek_title">Користи уграђени преглед</string>
     <string name="island_inline_peek_info">Приказује нека обавештења унутар острва, без преузимања споредних облачића или толико простора.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Blur amount</string>
+    <string name="island_backdrop_blur_title">Backdrop blur</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">Your system currently has window blur turned off. This usually happens when Battery Saver is on, when \"Disable window blurs\" is enabled in Developer options, or when the device doesn\'t support it. This option unlocks automatically once window blur is back on.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">Системска функција замућења је доступна</string>
+    <string name="island_blur_check_layer">Слој замућења острва се исцртава</string>
+    <string name="island_blur_check_os">Android 12 или новији</string>
+    <string name="island_blur_check_power">Уштеда батерије је искључена</string>
+    <string name="island_blur_check_window">Замућење системских прозора је укључено</string>
 </resources>

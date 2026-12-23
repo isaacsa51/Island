@@ -205,4 +205,18 @@
     <string name="duo_shadow_title">ছায়া</string>
     <string name="island_inline_peek_title">ইনলাইন পিক ব্যবহার করুন</string>
     <string name="island_inline_peek_info">কিছু সতর্কতা আইল্যান্ডের ভেতরেই দেখায়, সেকেন্ডারি বাবলগুলো দখল না করে বা বেশি জায়গা না নিয়ে।</string>
+    <string name="action_got_it">Got it</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Blur amount</string>
+    <string name="island_backdrop_blur_title">Backdrop blur</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">Your system currently has window blur turned off. This usually happens when Battery Saver is on, when \"Disable window blurs\" is enabled in Developer options, or when the device doesn\'t support it. This option unlocks automatically once window blur is back on.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">সিস্টেম ব্লার ফিচার উপলব্ধ</string>
+    <string name="island_blur_check_layer">আইল্যান্ড ব্লার লেয়ার আঁকা হচ্ছে</string>
+    <string name="island_blur_check_os">Android 12 বা নতুনতর</string>
+    <string name="island_blur_check_power">ব্যাটারি সেভার বন্ধ</string>
+    <string name="island_blur_check_window">সিস্টেম উইন্ডো ব্লার চালু</string>
 </resources>

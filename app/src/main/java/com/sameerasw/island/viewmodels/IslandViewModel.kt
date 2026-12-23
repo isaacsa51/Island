@@ -82,6 +82,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     val isIslandTransparency = mutableStateOf(true)
     val islandTransparencyIntensity = mutableFloatStateOf(1f)
     val isIslandProgressiveBlur = mutableStateOf(true)
+    val isIslandBackdropBlur = mutableStateOf(false)
+    val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
     val isIslandSecondaryBubble = mutableStateOf(true)
@@ -276,6 +278,8 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         isIslandTransparency.value = settings.isIslandTransparencyEnabled()
         islandTransparencyIntensity.floatValue = settings.getIslandTransparencyIntensity()
         isIslandProgressiveBlur.value = settings.isIslandProgressiveBlurEnabled()
+        isIslandBackdropBlur.value = settings.isIslandBackdropBlurEnabled()
+        islandBackdropBlurRadius.floatValue = settings.getIslandBackdropBlurRadius()
         isIslandStatusBarAwareWidth.value = settings.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settings.isIslandStatusBarIgnoreNotificationsEnabled()
         isIslandSecondaryBubble.value = settings.isIslandSecondaryBubbleEnabled()
@@ -853,6 +857,16 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
     fun setIslandNeuralExpressiveAlways(enabled: Boolean) {
         isIslandNeuralExpressiveAlways.value = enabled
         settings.setIslandNeuralExpressiveAlwaysEnabled(enabled)
+    }
+
+    fun setIslandBackdropBlur(enabled: Boolean) {
+        isIslandBackdropBlur.value = enabled
+        settings.setIslandBackdropBlurEnabled(enabled)
+    }
+
+    fun setIslandBackdropBlurRadius(value: Float) {
+        islandBackdropBlurRadius.floatValue = value
+        settings.setIslandBackdropBlurRadius(value)
     }
 
     fun setIslandProgressiveBlur(enabled: Boolean) {

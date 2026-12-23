@@ -205,4 +205,18 @@
     <string name="duo_shadow_title">그림자</string>
     <string name="island_inline_peek_title">인라인 미리보기 사용</string>
     <string name="island_inline_peek_info">일부 알림을 아일랜드 안에 표시하여 보조 버블을 대체하거나 공간을 많이 차지하지 않습니다.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Blur amount</string>
+    <string name="island_backdrop_blur_title">Backdrop blur</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">Your system currently has window blur turned off. This usually happens when Battery Saver is on, when \"Disable window blurs\" is enabled in Developer options, or when the device doesn\'t support it. This option unlocks automatically once window blur is back on.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">시스템 흐림 기능 사용 가능</string>
+    <string name="island_blur_check_layer">아일랜드 흐림 레이어가 그려짐</string>
+    <string name="island_blur_check_os">Android 12 이상</string>
+    <string name="island_blur_check_power">절전 모드 꺼짐</string>
+    <string name="island_blur_check_window">시스템 창 흐림 켜짐</string>
 </resources>

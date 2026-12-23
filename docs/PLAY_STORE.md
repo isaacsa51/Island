@@ -4,9 +4,9 @@ Answers for Play Console. Update this file whenever permissions, accessibility u
 
 ## Before the first upload
 
-- [ ] Create an upload key, back it up, and set it in the build config.
+- [ ] Create the upload key at `~/Documents/Island-key.jks` and back it up. The build config already points to it.
 - [ ] Test the minified release build on a phone.
-- [ ] Publish the privacy policy at a public address and check the link in **Settings > About**.
+- [ ] Publish the website so https://www.sameerasw.com/island/privacy opens, and check the link in **Settings > About**. Keep that page and `PRIVACY.md` the same.
 - [ ] Take 2 to 8 phone screenshots, at least 1080 px wide. Four or more is better. Put them in `fastlane/metadata/android/en-US/images/phoneScreenshots`.
 - [ ] Record the accessibility video below and upload it as an unlisted YouTube video.
 - [ ] Replace the placeholder icon before a public release.
@@ -17,11 +17,13 @@ Answers for Play Console. Update this file whenever permissions, accessibility u
 2. **Closed testing** next. App setup and the declarations below have to be complete. This is where Google's view on the accessibility use matters.
 3. A personal account created after 13 November 2023 needs 12 testers opted in for 14 days in a row before applying for production.
 
+Read the pre-launch report after each upload. Backdrop blur uses a hidden Android API (`ViewRootImpl.createBackgroundBlurDrawable`), so expect a warning or error for it.
+
 ## App content
 
 | Declaration | Answer |
 | --- | --- |
-| Privacy policy | The public address of `PRIVACY.md` |
+| Privacy policy | https://www.sameerasw.com/island/privacy |
 | Ads | No |
 | Sign-in details | No sign-in. All features are available without an account |
 | Target audience | 18 and over, or 13 and over. Not directed at children |

@@ -205,4 +205,18 @@
     <string name="duo_shadow_title">Skaduwee</string>
     <string name="island_inline_peek_title">Gebruik inlyn-voorskou</string>
     <string name="island_inline_peek_info">Wys sommige kennisgewings binne die eiland, sonder om die sekondêre borrels of soveel spasie oor te neem.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Blur amount</string>
+    <string name="island_backdrop_blur_title">Backdrop blur</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">Your system currently has window blur turned off. This usually happens when Battery Saver is on, when \"Disable window blurs\" is enabled in Developer options, or when the device doesn\'t support it. This option unlocks automatically once window blur is back on.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">Stelsel-vervaagfunksie beskikbaar</string>
+    <string name="island_blur_check_layer">Eiland-vervaaglaag teken</string>
+    <string name="island_blur_check_os">Android 12 of nuwer</string>
+    <string name="island_blur_check_power">Batterybespaarder af</string>
+    <string name="island_blur_check_window">Stelselvenstervervaging aan</string>
 </resources>

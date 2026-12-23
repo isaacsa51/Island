@@ -525,4 +525,17 @@
     <string name="duo_shadow_title">الظل</string>
     <string name="island_inline_peek_title">استخدام المعاينة المضمنة</string>
     <string name="island_inline_peek_info">يعرض بعض التنبيهات داخل الجزيرة، دون الاستيلاء على الفقاعات الثانوية أو شغل مساحة كبيرة.</string>
+    <string name="island_backdrop_blur_available_note">قد لا يعمل مع ذلك على بعض الأجهزة. يمكن لموفّر البطارية وإعدادات النظام مثل «تعطيل ضباب النوافذ» في خيارات المطوّر وقيود الشركة المصنّعة إيقاف ضباب النوافذ في أي وقت.</string>
+    <string name="island_backdrop_blur_available_title">يُبلّغ النظام عن دعم الضباب على هذا الجهاز</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">مقدار الضباب</string>
+    <string name="island_backdrop_blur_title">ضباب الخلفية</string>
+    <string name="island_backdrop_blur_unavailable_api">لا يكشف نظام هذا الجهاز ميزة الضباب التي تحتاجها الجزيرة لضباب الخلفية، لذا لا يمكن تفعيلها هنا.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">ضباب النوافذ متوقف حاليًا في نظامك. يحدث هذا عادةً عند تفعيل موفّر البطارية، أو عند تفعيل «تعطيل ضباب النوافذ» في خيارات المطوّر، أو عندما لا يدعمه الجهاز. يُفتح هذا الخيار تلقائيًا بمجرد إعادة تشغيل ضباب النوافذ.</string>
+    <string name="island_backdrop_blur_unavailable_os">يحتاج ضباب الخلفية إلى Android 12 أو أحدث. يعمل هذا الجهاز بإصدار أقدم، لذا لا يمكن للنظام تمويه ما خلف الجزيرة.</string>
+    <string name="island_blur_check_api">ميزة التمويه في النظام متاحة</string>
+    <string name="island_blur_check_layer">طبقة تمويه الجزيرة تعمل</string>
+    <string name="island_blur_check_os">Android 12 أو أحدث</string>
+    <string name="island_blur_check_power">توفير شحن البطارية متوقف</string>
+    <string name="island_blur_check_window">تمويه نوافذ النظام مفعّل</string>
 </resources>

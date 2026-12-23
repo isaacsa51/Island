@@ -378,4 +378,17 @@
     <string name="duo_shadow_title">Đổ bóng</string>
     <string name="island_inline_peek_title">Dùng xem nhanh tại chỗ</string>
     <string name="island_inline_peek_info">Hiển thị một số cảnh báo ngay trong đảo mà không chiếm chỗ các bong bóng phụ hay quá nhiều không gian.</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Mức độ làm mờ</string>
+    <string name="island_backdrop_blur_title">Nền mờ </string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">Your system currently has window blur turned off. This usually happens when Battery Saver is on, when \"Disable window blurs\" is enabled in Developer options, or when the device doesn\'t support it. This option unlocks automatically once window blur is back on.</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">Có tính năng làm mờ của hệ thống</string>
+    <string name="island_blur_check_layer">Lớp làm mờ của Island đang được vẽ</string>
+    <string name="island_blur_check_os">Android 12 trở lên</string>
+    <string name="island_blur_check_power">Đã tắt Trình tiết kiệm pin</string>
+    <string name="island_blur_check_window">Đã bật làm mờ cửa sổ hệ thống</string>
 </resources>

@@ -409,4 +409,17 @@
     <string name="island_inline_peek_title">インラインのピークを使用</string>
     <string name="island_inline_peek_info">一部の通知をアイランド内に表示します。サブバブルを置き換えず、場所もあまり取りません。</string>
     <string name="island_time_chip_title">チップに表示</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">デバイスは互換性がないと報告しています</string>
+    <string name="island_backdrop_blur_radius_title">ぼかす量</string>
+    <string name="island_backdrop_blur_title">バックドロップぼかし</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">現在、システムでウィンドウのぼかしがオフになっています。これは通常、バッテリーセーバーがオンの場合、開発者向けオプションで「ウィンドウのぼかしを無効にする」が有効になっている場合、またはデバイスがサポートしていない場合に発生します。ウィンドウのぼかしが再びオンになると、このオプションは自動的にロック解除されます。</string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">システムのぼかし機能が利用可能</string>
+    <string name="island_blur_check_layer">アイランドのぼかしレイヤーが描画されている</string>
+    <string name="island_blur_check_os">Android 12 以降</string>
+    <string name="island_blur_check_power">バッテリーセーバーがオフ</string>
+    <string name="island_blur_check_window">システムのウィンドウぼかしがオン</string>
 </resources>

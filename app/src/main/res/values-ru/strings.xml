@@ -373,4 +373,17 @@
     <string name="app_tasker_island">Интеграция Tasker</string>
     <string name="island_inline_peek_title">Встроенный предпросмотр</string>
     <string name="island_inline_peek_info">Показывает некоторые оповещения внутри островка, не занимая место дополнительных пузырьков и не расширяясь так сильно.</string>
+    <string name="island_backdrop_blur_available_note">It may still not work on some devices. Battery Saver, system settings such as \"Disable window blurs\" in Developer options, and manufacturer limits can turn window blur off at any time.</string>
+    <string name="island_backdrop_blur_available_title">Blur is reported as supported on this device</string>
+    <string name="island_backdrop_blur_incompatible_chip">Device is reporting incompatible</string>
+    <string name="island_backdrop_blur_radius_title">Сила размытия</string>
+    <string name="island_backdrop_blur_title">Размытие прозрачности</string>
+    <string name="island_backdrop_blur_unavailable_api">This device\'s system doesn\'t expose the blur feature the island needs for backdrop blur, so it can\'t be enabled here.</string>
+    <string name="island_backdrop_blur_unavailable_disabled">В настоящее время в вашей системе отключено размытие окон. Обычно это происходит, когда Battery Saver включён, когда в опциях для разработчиков включено \"Отключить размытие окна\" или когда устройство его не поддерживает. Эта опция автоматически разблокируется, как только снова включается размытие окна. </string>
+    <string name="island_backdrop_blur_unavailable_os">Backdrop blur needs Android 12 or newer. This device runs an older version, so the system can\'t blur what is behind the island.</string>
+    <string name="island_blur_check_api">Функция размытия системы доступна</string>
+    <string name="island_blur_check_layer">Слой размытия острова отрисовывается</string>
+    <string name="island_blur_check_os">Android 12 или новее</string>
+    <string name="island_blur_check_power">Режим энергосбережения выключен</string>
+    <string name="island_blur_check_window">Размытие окон системы включено</string>
 </resources>

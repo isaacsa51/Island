@@ -1,5 +1,7 @@
 package com.sameerasw.island.ui.features.display
 
+import android.os.Build
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -36,8 +38,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.sameerasw.island.R
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.ui.IslandBackdropBlurSupport
 import com.sameerasw.island.ui.components.TranslatableText
 import com.sameerasw.island.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.island.ui.core.cards.IconToggleItem
@@ -46,6 +50,7 @@ import com.sameerasw.island.ui.core.pickers.ColorSwatchPicker
 import com.sameerasw.island.ui.core.pickers.ISLAND_ICON_PASTEL_COLORS
 import com.sameerasw.island.ui.core.pickers.SegmentedPicker
 import com.sameerasw.island.ui.core.sheets.AppSelectionSheet
+import com.sameerasw.island.ui.core.sheets.BackdropBlurUnavailableBottomSheet
 import com.sameerasw.island.ui.core.sheets.InlinePeekInfoBottomSheet
 import com.sameerasw.island.ui.core.sheets.PersistentOrderInfoBottomSheet
 import com.sameerasw.island.ui.core.sheets.PreferStillIslandInfoBottomSheet
@@ -62,6 +67,7 @@ import com.sameerasw.island.ui.features.display.sheets.MediaPlayerStylePicker
 import com.sameerasw.island.ui.features.display.sheets.rememberIslandShowsWhileLocked
 import com.sameerasw.island.utils.HapticUtil
 import com.sameerasw.island.viewmodels.IslandViewModel
+import java.util.function.Consumer
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -705,6 +711,22 @@ fun IslandVisualsSettingsUI(
     var showGlowSheet by remember { mutableStateOf(false) }
     var showShadowSheet by remember { mutableStateOf(false) }
     var showPulseShadowSheet by remember { mutableStateOf(false) }
+    var showBackdropBlurInfo by remember { mutableStateOf(false) }
+    var windowBlurEnabled by remember { mutableStateOf(IslandBackdropBlurSupport.windowBlurEnabled(context)) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        DisposableEffect(context) {
+            val wm = context.getSystemService(WindowManager::class.java)
+            val listener = Consumer<Boolean> { windowBlurEnabled = it }
+            wm.addCrossWindowBlurEnabledListener(ContextCompat.getMainExecutor(context), listener)
+            onDispose { wm.removeCrossWindowBlurEnabledListener(listener) }
+        }
+    }
+    val backdropBlurStatus = IslandBackdropBlurSupport.status(context, windowBlurEnabled)
+    val backdropBlurAvailable = backdropBlurStatus == IslandBackdropBlurSupport.Status.Available
+
+    if (showBackdropBlurInfo) {
+        BackdropBlurUnavailableBottomSheet(status = backdropBlurStatus, onDismissRequest = { showBackdropBlurInfo = false })
+    }
 
     var showPersistentOrderInfo by remember { mutableStateOf(false) }
 
@@ -827,6 +849,49 @@ fun IslandVisualsSettingsUI(
                         valueFormatter = { "%d%%".format((it * 100).roundToInt()) },
                         allowDecimals = true,
                     )
+                }
+            }
+            AnimatedVisibility(
+                visible = viewModel.isIslandTransparency.value,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Box(Modifier.padding(top = 16.dp)) {
+                    RoundedCardContainer(
+                        spacing = 2.dp,
+                        cornerRadius = 24.dp,
+                    ) {
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_blur_on_24,
+                            title = stringResource(R.string.island_backdrop_blur_title),
+                            isChecked = viewModel.isIslandBackdropBlur.value,
+                            onCheckedChange = { checked ->
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandBackdropBlur(checked)
+                            },
+                            onInfoClick = { showBackdropBlurInfo = true },
+                            infoWarning = !backdropBlurAvailable,
+                        )
+
+                        AnimatedVisibility(
+                            visible = viewModel.isIslandBackdropBlur.value,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut(),
+                        ) {
+                            ConfigSliderItem(
+                                title = stringResource(R.string.island_backdrop_blur_radius_title),
+                                value = viewModel.islandBackdropBlurRadius.floatValue,
+                                onValueChange = {
+                                    HapticUtil.performUIHaptic(view)
+                                    viewModel.setIslandBackdropBlurRadius(it)
+                                },
+                                valueRange = 5f..120f,
+                                increment = 5f,
+                                iconRes = R.drawable.rounded_blur_on_24,
+                                valueFormatter = { "%d dp".format(it.roundToInt()) },
+                            )
+                        }
+                    }
                 }
             }
         }

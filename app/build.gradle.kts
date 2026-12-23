@@ -157,6 +157,7 @@ dependencies {
     implementation(libs.material.kolor)
     implementation(libs.reorderable)
     implementation(libs.gson)
+    implementation(libs.hiddenapibypass)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
