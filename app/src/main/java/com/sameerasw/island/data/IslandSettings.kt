@@ -8,7 +8,11 @@ import android.hardware.display.DisplayManager
 import android.view.Display
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.sameerasw.island.BuildConfig
 import com.sameerasw.island.bridge.SystemBridge
+import com.sameerasw.island.data.config.ConfigError
+import com.sameerasw.island.data.config.ConfigReadResult
+import com.sameerasw.island.data.config.IslandConfigFile
 import com.sameerasw.island.domain.model.AppSelection
 import com.sameerasw.island.domain.model.NetworkType
 import com.sameerasw.island.model.IslandPriorityEntries
@@ -28,6 +32,7 @@ class IslandSettings(
         private val sharedGson = Gson()
 
         const val PREFS_NAME = "island_prefs"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
 
         const val KEY_FREEZE_SELECTED_APPS = "freeze_selected_apps"
         const val KEY_USE_SYSTEM_FONT = "use_system_font"
@@ -631,11 +636,17 @@ class IslandSettings(
             KEY_ISLAND_HIDE_LANDSCAPE else KEY_ISLAND_HIDE_PORTRAIT, hidden)
 
     fun isDuoBatteryChargingColorEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED, true)
+    fun setDuoBatteryChargingColorEnabled(enabled: Boolean) = putBoolean(KEY_DUO_BATTERY_CHARGING_COLOR_ENABLED, enabled)
     fun getDuoBatteryChargingColor(): String = getString(KEY_DUO_BATTERY_CHARGING_COLOR, "auto") ?: "auto"
+    fun setDuoBatteryChargingColor(colorHex: String) = putString(KEY_DUO_BATTERY_CHARGING_COLOR, colorHex)
     fun isDuoBatteryPowerSaveColorEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_POWER_SAVE_COLOR_ENABLED, true)
+    fun setDuoBatteryPowerSaveColorEnabled(enabled: Boolean) = putBoolean(KEY_DUO_BATTERY_POWER_SAVE_COLOR_ENABLED, enabled)
     fun getDuoBatteryPowerSaveColor(): String = getString(KEY_DUO_BATTERY_POWER_SAVE_COLOR, "#FF9800") ?: "#FF9800"
+    fun setDuoBatteryPowerSaveColor(colorHex: String) = putString(KEY_DUO_BATTERY_POWER_SAVE_COLOR, colorHex)
     fun isDuoBatteryLowColorEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_LOW_COLOR_ENABLED, true)
+    fun setDuoBatteryLowColorEnabled(enabled: Boolean) = putBoolean(KEY_DUO_BATTERY_LOW_COLOR_ENABLED, enabled)
     fun getDuoBatteryLowColor(): String = getString(KEY_DUO_BATTERY_LOW_COLOR, "#FFEB3B") ?: "#FFEB3B"
+    fun setDuoBatteryLowColor(colorHex: String) = putString(KEY_DUO_BATTERY_LOW_COLOR, colorHex)
     fun isIslandBatteryIdleColorEnabled(): Boolean = getBoolean(KEY_ISLAND_BATTERY_IDLE_COLOR_ENABLED, false)
     fun setIslandBatteryIdleColorEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_BATTERY_IDLE_COLOR_ENABLED, enabled)
 
@@ -643,9 +654,15 @@ class IslandSettings(
     fun setIslandBatteryIdleColor(colorHex: String) = putString(KEY_ISLAND_BATTERY_IDLE_COLOR, colorHex)
 
     fun isDuoBatteryCriticalColorEnabled(): Boolean = getBoolean(KEY_DUO_BATTERY_CRITICAL_COLOR_ENABLED, true)
+    fun setDuoBatteryCriticalColorEnabled(enabled: Boolean) = putBoolean(KEY_DUO_BATTERY_CRITICAL_COLOR_ENABLED, enabled)
     fun getDuoBatteryCriticalColor(): String = getString(KEY_DUO_BATTERY_CRITICAL_COLOR, "#F44336") ?: "#F44336"
+    fun setDuoBatteryCriticalColor(colorHex: String) = putString(KEY_DUO_BATTERY_CRITICAL_COLOR, colorHex)
     fun getDuoBatteryLowLevel(): Int = getInt(KEY_DUO_BATTERY_LOW_LEVEL, DuoBatteryLevels.DEFAULT_LOW)
     fun getDuoBatteryCriticalLevel(): Int = getInt(KEY_DUO_BATTERY_CRITICAL_LEVEL, DuoBatteryLevels.DEFAULT_CRITICAL)
+    fun setDuoBatteryLevels(low: Int, critical: Int) {
+        putInt(KEY_DUO_BATTERY_LOW_LEVEL, low)
+        putInt(KEY_DUO_BATTERY_CRITICAL_LEVEL, critical)
+    }
 
     // Island
     fun isIslandEnabled(): Boolean = getBoolean(KEY_ISLAND_ENABLED, false)
@@ -1479,10 +1496,12 @@ class IslandSettings(
     fun setIslandLiveUpdatesExpandedEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_LIVE_UPDATES_EXPANDED, enabled)
 
     fun getStatusGlanceCalendarTimeframe(): String = getString(KEY_STATUS_GLANCE_CALENDAR_TIMEFRAME, "today") ?: "today"
+    fun setStatusGlanceCalendarTimeframe(timeframe: String) = putString(KEY_STATUS_GLANCE_CALENDAR_TIMEFRAME, timeframe)
     fun getIslandCalendarPriorityMinutes(): Int = prefs.getInt(KEY_ISLAND_CALENDAR_PRIORITY_MINUTES, 10)
     fun setIslandCalendarPriorityMinutes(minutes: Int) = prefs.edit().putInt(KEY_ISLAND_CALENDAR_PRIORITY_MINUTES, minutes).apply()
 
     fun isStatusGlanceCalendarShowAllDayEnabled(): Boolean = getBoolean(KEY_STATUS_GLANCE_CALENDAR_SHOW_ALL_DAY, false)
+    fun setStatusGlanceCalendarShowAllDayEnabled(enabled: Boolean) = putBoolean(KEY_STATUS_GLANCE_CALENDAR_SHOW_ALL_DAY, enabled)
     fun getStatusGlanceCalendarSelectedCalendars(): Set<String> {
         val json = prefs.getString(KEY_STATUS_GLANCE_CALENDAR_SELECTED_CALENDARS, null)
         return if (json != null) {
@@ -1494,5 +1513,38 @@ class IslandSettings(
         } else {
             emptySet()
         }
+    }
+
+    fun saveStatusGlanceCalendarSelectedCalendars(calendarIds: Set<String>) =
+        putString(KEY_STATUS_GLANCE_CALENDAR_SELECTED_CALENDARS, gson.toJson(calendarIds))
+
+    fun isOnboardingDone(): Boolean = getBoolean(KEY_ONBOARDING_DONE, false)
+    fun setOnboardingDone(done: Boolean) = putBoolean(KEY_ONBOARDING_DONE, done)
+
+    fun exportJson(): String = IslandConfigFile.write(prefs.all, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+
+    fun importJson(json: String): ConfigError? {
+        val config = when (val result = IslandConfigFile.read(json)) {
+            is ConfigReadResult.Failure -> return result.error
+            is ConfigReadResult.Success -> result
+        }
+        val editor = prefs.edit()
+        if (config.replacesAll) {
+            prefs.all.keys
+                .filter { IslandConfigFile.isPortable(it) && it != KEY_ISLAND_ENABLED && it !in config.values }
+                .forEach(editor::remove)
+        }
+        config.values.forEach { (key, value) ->
+            when (value) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is String -> editor.putString(key, value)
+                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            }
+        }
+        editor.apply()
+        return null
     }
 }

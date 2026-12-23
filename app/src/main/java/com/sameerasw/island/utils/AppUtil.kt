@@ -2,6 +2,8 @@ package com.sameerasw.island.utils
 
 import android.app.UiModeManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -9,7 +11,10 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.sameerasw.island.domain.model.NotificationApp
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object AppUtil {
     private const val ICON_SIZE = 96
@@ -21,6 +26,27 @@ object AppUtil {
             val pm = context.packageManager
             val drawable = runCatching { pm.getApplicationIcon(packageName) }.getOrDefault(pm.defaultActivityIcon)
             render(drawable, ICON_SIZE, ICON_SIZE).asImageBitmap()
+        }
+
+    suspend fun getInstalledApps(context: Context): List<NotificationApp> =
+        withContext(Dispatchers.IO) {
+            val pm = context.packageManager
+            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .map { it.activityInfo.applicationInfo }
+                .distinctBy { it.packageName }
+                .filter { it.packageName != context.packageName }
+                .map { info ->
+                    NotificationApp(
+                        packageName = info.packageName,
+                        appName = pm.getApplicationLabel(info).toString(),
+                        isEnabled = false,
+                        icon = getLowQualityImageBitmap(context, info.packageName),
+                        isSystemApp = info.flags and ApplicationInfo.FLAG_SYSTEM != 0 &&
+                            info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0,
+                        lastUpdated = 0L,
+                    )
+                }
+                .sortedBy { it.appName.lowercase() }
         }
 
     fun drawableToBitmap(drawable: Drawable, size: Int? = null): Bitmap {

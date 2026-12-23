@@ -1,0 +1,293 @@
+package com.sameerasw.island.ui.core.sheets
+
+import android.content.Context
+import android.util.Log
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.sameerasw.island.R
+import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.domain.model.NotificationApp
+import com.sameerasw.island.ui.components.TranslatableText
+import com.sameerasw.island.ui.core.cards.AppToggleItem
+import com.sameerasw.island.ui.core.sheets.IslandBottomSheetDefaults
+import com.sameerasw.island.utils.AppUtil
+import com.sameerasw.island.utils.HapticUtil
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun AppSelectionSheet(
+    onDismissRequest: () -> Unit,
+    onLoadApps: suspend (Context) -> List<AppSelection>,
+    onSaveApps: suspend (Context, List<AppSelection>) -> Unit,
+    onAppToggle: ((Context, String, Boolean) -> Unit)? = null,
+    title: String = stringResource(R.string.action_select_apps),
+    excludePackages: List<String> = emptyList(),
+    context: Context = LocalContext.current,
+    headerContent: (@Composable () -> Unit)? = null,
+    showInvertSelection: Boolean = true,
+    hideSystemAppsByDefault: Boolean = false,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val view = LocalView.current
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedApps by remember { mutableStateOf<List<NotificationApp>>(emptyList()) }
+    var isLoadingApps by remember { mutableStateOf(true) }
+    var showSystemApps by remember { mutableStateOf(!hideSystemAppsByDefault) }
+    var initialEnabledPackageNames by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        isLoadingApps = true
+        withContext(Dispatchers.IO) {
+            try {
+                val savedSelections = onLoadApps(context)
+
+                val allApps = AppUtil.getInstalledApps(context)
+
+                val enabledPackages = savedSelections.filter { it.isEnabled }.map { it.packageName }.toSet()
+
+                val merged = allApps.map { app -> app.copy(isEnabled = enabledPackages.contains(app.packageName)) }
+
+                withContext(Dispatchers.Main) {
+                    selectedApps = merged
+                    initialEnabledPackageNames =
+                        merged.filter { it.isEnabled }.map { it.packageName }.toSet()
+                }
+            } catch (e: Exception) {
+                Log.e(
+                    "AppSelectionSheet",
+                    context.getString(R.string.error_loading_apps, e.message ?: ""),
+                )
+            } finally {
+                withContext(Dispatchers.Main) {
+                    isLoadingApps = false
+                }
+            }
+        }
+    }
+
+    val filteredApps =
+        selectedApps
+            .filter {
+                val matchesSearch =
+                    searchQuery.isEmpty() || it.appName.contains(searchQuery, ignoreCase = true)
+                val isVisible =
+                    !it.isSystemApp || showSystemApps || it.isEnabled
+                val isExcluded = excludePackages.contains(it.packageName)
+                matchesSearch && isVisible && !isExcluded
+            }.sortedWith(
+                compareByDescending<NotificationApp> {
+                    initialEnabledPackageNames.contains(
+                        it.packageName,
+                    )
+                }.thenBy { it.appName.lowercase() },
+            )
+
+    IslandBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        insetContent = false,
+    ) {
+        LazyColumn(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+            contentPadding = IslandBottomSheetDefaults.contentPadding(),
+        ) {
+            item(key = "title") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            if (headerContent != null) {
+                item(key = "header") {
+                    Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                        headerContent()
+                    }
+                }
+            }
+
+            item(key = "search") {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { TranslatableText(R.string.label_search) },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.rounded_search_24),
+                                contentDescription = stringResource(R.string.action_search),
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                    if (showInvertSelection) IconButton(
+                        onClick = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            val updatedList =
+                                selectedApps.map { app ->
+                                    val isVisible = !app.isSystemApp || showSystemApps || app.isEnabled
+                                    if (isVisible) app.copy(isEnabled = !app.isEnabled) else app
+                                }
+                            selectedApps = updatedList
+                            scope.launch(Dispatchers.IO) {
+                                onSaveApps(
+                                    context,
+                                    updatedList.map { AppSelection(it.packageName, it.isEnabled) },
+                                )
+                            }
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.rounded_invert_colors_24),
+                            contentDescription = stringResource(R.string.action_invert_selection),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            item(key = "system_toggle") {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 16.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable {
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                showSystemApps = !showSystemApps
+                            }.padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.rounded_settings_24),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TranslatableText(
+                        stringResId = R.string.toggle_show_system_apps,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Switch(
+                        checked = showSystemApps,
+                        onCheckedChange = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            showSystemApps = it
+                        },
+                    )
+                }
+            }
+
+            if (isLoadingApps) {
+                item(key = "loading") {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        LoadingIndicator()
+                    }
+                }
+            } else {
+                itemsIndexed(filteredApps, key = { _, app -> app.packageName }) { index, app ->
+                    val top = if (index == 0) 24.dp else 4.dp
+                    val bottom = if (index == filteredApps.lastIndex) 24.dp else 4.dp
+                    AppToggleItem(
+                        icon = app.icon,
+                        title = app.appName,
+                        packageName = app.packageName,
+                        isSystemApp = app.isSystemApp,
+                        isChecked = app.isEnabled,
+                        modifier =
+                            Modifier
+                                .padding(bottom = if (index == filteredApps.lastIndex) 16.dp else 2.dp)
+                                .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)),
+                        onCheckedChange = { isChecked ->
+                            val updatedList =
+                                selectedApps.map {
+                                    if (it.packageName == app.packageName) it.copy(isEnabled = isChecked) else it
+                                }
+
+                            updatedList.find { it.packageName == app.packageName }?.let {
+                                onAppToggle?.invoke(context, it.packageName, it.isEnabled)
+                            }
+
+                            selectedApps = updatedList
+                            scope.launch(Dispatchers.IO) {
+                                onSaveApps(
+                                    context,
+                                    updatedList.map {
+                                        AppSelection(
+                                            it.packageName,
+                                            it.isEnabled,
+                                        )
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
