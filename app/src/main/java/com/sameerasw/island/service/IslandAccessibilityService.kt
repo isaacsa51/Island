@@ -53,7 +53,11 @@ class IslandAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         SharedOverlayWindow.revalidate()
-        coordinator?.restart() ?: run { coordinator = IslandCoordinator(this) }
+        coordinator?.restart() ?: run {
+            coordinator = IslandCoordinator(this).apply {
+                onVisibilityChanged = LiveUpdateSnoozer::onIslandVisibility
+            }
+        }
         if (!receiverRegistered) {
             registerReceiver(
                 screenReceiver,
@@ -93,6 +97,7 @@ class IslandAccessibilityService : AccessibilityService() {
         windowThread.quitSafely()
         uiHandler.removeCallbacksAndMessages(null)
         coordinator?.onDestroy()
+        LiveUpdateSnoozer.release()
         coordinator = null
         super.onDestroy()
     }

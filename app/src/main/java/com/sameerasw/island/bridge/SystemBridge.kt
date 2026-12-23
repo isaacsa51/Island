@@ -2,6 +2,10 @@ package com.sameerasw.island.bridge
 
 import com.sameerasw.island.utils.BluetoothBatteryUtils.BluetoothDeviceBattery
 
+data class ActiveMode(val name: String?, val type: Int, val iconRes: Int?)
+
+data class HotspotUsage(val clients: Int?, val bytes: Long)
+
 interface SystemBridge {
     val connected: Boolean
 
@@ -14,6 +18,10 @@ interface SystemBridge {
     fun isAppFrozen(packageName: String): Boolean
     fun unfreezeApp(packageName: String): Boolean
     fun openAsBubble(packageName: String): Boolean
+    fun activeMode(): ActiveMode?
+    fun isHotspotEnabled(): Boolean
+    fun hotspotUsage(): HotspotUsage?
+    fun vpnOwnerPackage(): String?
 
     companion object {
         @Volatile
@@ -33,4 +41,8 @@ object NoBridge : SystemBridge {
     override fun isAppFrozen(packageName: String) = false
     override fun unfreezeApp(packageName: String) = false
     override fun openAsBubble(packageName: String) = false
+    override fun activeMode(): ActiveMode? = null
+    override fun isHotspotEnabled() = false
+    override fun hotspotUsage(): HotspotUsage? = null
+    override fun vpnOwnerPackage(): String? = null
 }

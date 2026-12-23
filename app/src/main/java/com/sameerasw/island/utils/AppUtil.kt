@@ -1,6 +1,8 @@
 package com.sameerasw.island.utils
 
+import android.app.UiModeManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -36,4 +38,8 @@ object AppUtil {
         drawable.draw(Canvas(bitmap))
         return bitmap
     }
+
+    fun isAndroidAutoRunning(context: Context): Boolean =
+        CarConnectionMonitor.isProjecting ||
+            context.getSystemService(UiModeManager::class.java)?.currentModeType == Configuration.UI_MODE_TYPE_CAR
 }

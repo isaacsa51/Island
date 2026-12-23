@@ -62,6 +62,18 @@ import com.sameerasw.island.model.IslandShade
 import com.sameerasw.island.ui.IslandShadeLayer
 import com.sameerasw.island.ui.IslandSurfaceBridge
 import androidx.compose.runtime.Composable
+import com.sameerasw.island.plugins.timer.TimerPlugin
+import com.sameerasw.island.plugins.starlink.StarlinkPlugin
+import com.sameerasw.island.plugins.soundmode.SoundModePlugin
+import com.sameerasw.island.plugins.signal.SignalPlugin
+import com.sameerasw.island.plugins.progress.ProgressPlugin
+import com.sameerasw.island.plugins.network.NetworkPlugin
+import com.sameerasw.island.plugins.hotspot.HotspotPlugin
+import com.sameerasw.island.plugins.devicestate.DeviceStatePlugin
+import com.sameerasw.island.plugins.devices.DevicesPlugin
+import com.sameerasw.island.plugins.call.CallPlugin
+import com.sameerasw.island.plugins.calendar.CalendarPlugin
+import com.sameerasw.island.plugins.alarm.AlarmPlugin
 import com.sameerasw.island.plugins.brief.BriefPlugin
 import com.sameerasw.island.plugins.flashlight.FlashlightPlugin
 import com.sameerasw.island.plugins.media.MediaPlugin
@@ -147,8 +159,23 @@ class IslandCoordinator(
     }
 
     private val plugins: List<IslandPlugin> = listOf(
+        CallPlugin(),
         TimeBatteryPlugin(),
+        NotificationsPlugin(),
+        ProgressPlugin(),
+        MediaPlugin(),
+        CalendarPlugin(),
         FlashlightPlugin(),
+        TimerPlugin(),
+        SoundModePlugin(),
+        AlarmPlugin(),
+        NavigationPlugin(),
+        NetworkPlugin(),
+        SignalPlugin(),
+        HotspotPlugin(),
+        DeviceStatePlugin(),
+        StarlinkPlugin(),
+        DevicesPlugin(),
         BriefPlugin(),
     )
 
@@ -1275,7 +1302,9 @@ class IslandCoordinator(
                 if (running) SystemBridge.current.suppressHeadsUp(settings.isIslandSuppressSystemHeadsUpEnabled())
             in CONFIG_KEYS -> if (running) applyConfig()
         }
+        if (baseKey == IslandSettings.KEY_ISLAND_HIDE_LIVE_UPDATES) LiveUpdateSnoozer.onSettingChanged()
         if (running) {
+            if (baseKey == IslandSettings.KEY_ISLAND_SHOW_NAVIGATION) IslandNotificationListener.instance?.refreshProgressNow()
             plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
         }
     }
