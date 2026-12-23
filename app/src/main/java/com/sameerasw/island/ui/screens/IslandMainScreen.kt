@@ -207,7 +207,7 @@ fun IslandMainScreen(
     val onPreview: (Offset) -> Unit = { center ->
         if (canPreview) {
             AppRipple.fire(center)
-            viewModel.triggerIslandPreview(context)
+            viewModel.triggerIslandPreview()
         } else {
             // The switch that turns Island on is at the top of the first tab
             navigation.popToHome()

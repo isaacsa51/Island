@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.link.AppProcess
 
 object SystemFontState {
     var enabled by mutableStateOf(false)
@@ -16,7 +17,7 @@ object SystemFontState {
 
     fun init(context: Context) {
         if (listener != null) return
-        val prefs = context.applicationContext.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = AppProcess.preferences(context.applicationContext)
         enabled = prefs.getBoolean(IslandSettings.KEY_USE_SYSTEM_FONT, false)
         val l =
             SharedPreferences.OnSharedPreferenceChangeListener { p, key ->

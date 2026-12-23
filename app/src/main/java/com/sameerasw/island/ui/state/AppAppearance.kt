@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.ui.theme.UiDesign
 import com.sameerasw.island.utils.DeviceUtils
 
@@ -36,7 +37,7 @@ object AppAppearance {
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> settings = read() }
 
     fun init(context: Context) {
-        prefs = context.applicationContext.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs = AppProcess.preferences(context.applicationContext)
         lowEndDevice = DeviceUtils.isLowEndDevice(context)
         settings = read()
         prefs.registerOnSharedPreferenceChangeListener(listener)

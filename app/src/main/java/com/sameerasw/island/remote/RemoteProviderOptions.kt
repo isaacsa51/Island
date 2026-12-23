@@ -1,5 +1,7 @@
 package com.sameerasw.island.remote
 
+import com.sameerasw.island.link.AppProcess
+import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.sdk.IslandOptionPayload
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,10 +27,18 @@ object RemoteProviderOptions {
         state.update { it - packageName }
     }
 
+    fun show(options: Map<String, List<IslandOptionPayload>>) {
+        state.value = options
+    }
+
     fun has(packageName: String): Boolean = state.value[packageName]?.isNotEmpty() == true
 
     fun change(packageName: String, key: String, checked: Boolean) {
-        val setter = synchronized(setters) { setters[packageName] } ?: return
+        val setter = if (AppProcess.isSettingsApp) {
+            { option: String, value: Boolean -> IslandLink.setOption(packageName, option, value) }
+        } else {
+            synchronized(setters) { setters[packageName] } ?: return
+        }
         state.update { map ->
             val current = map[packageName] ?: return@update map
             map + (packageName to current.map { if (it.key == key) it.copy(checked = checked) else it })

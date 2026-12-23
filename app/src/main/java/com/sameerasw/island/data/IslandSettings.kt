@@ -15,6 +15,7 @@ import com.sameerasw.island.data.config.ConfigReadResult
 import com.sameerasw.island.data.config.IslandConfigFile
 import com.sameerasw.island.domain.model.AppSelection
 import com.sameerasw.island.domain.model.NetworkType
+import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.model.IslandPriorityEntries
 import com.sameerasw.island.model.QueueOverflow
 import com.sameerasw.island.remote.ProviderTrustStore
@@ -25,7 +26,7 @@ class IslandSettings(
     private val context: Context,
 ) {
     private val prefs: SharedPreferences =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        AppProcess.preferences(context)
     private val gson = sharedGson
 
     companion object {

@@ -3,6 +3,8 @@ package com.sameerasw.island.utils
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import com.sameerasw.island.link.AppProcess
+import com.sameerasw.island.link.IslandLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -10,7 +12,14 @@ object OwnAppForeground : Application.ActivityLifecycleCallbacks {
     @Volatile
     private var startedActivities = 0
 
-    val isVisible: Boolean get() = startedActivities > 0
+    @Volatile
+    private var otherProcessVisible = false
+
+    val isVisible: Boolean get() = startedActivities > 0 || otherProcessVisible
+
+    fun setOtherProcessVisible(visible: Boolean) {
+        otherProcessVisible = visible
+    }
 
     private var resumedActivities = 0
     private val resumedState = MutableStateFlow(false)
@@ -20,10 +29,12 @@ object OwnAppForeground : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityStarted(activity: Activity) {
         startedActivities++
+        if (AppProcess.isSettingsApp) IslandLink.setVisible(true)
     }
 
     override fun onActivityStopped(activity: Activity) {
         startedActivities = (startedActivities - 1).coerceAtLeast(0)
+        if (AppProcess.isSettingsApp) IslandLink.setVisible(startedActivities > 0)
     }
 
     override fun onActivityCreated(

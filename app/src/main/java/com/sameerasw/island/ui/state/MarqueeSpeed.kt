@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import com.sameerasw.island.data.IslandSettings
+import com.sameerasw.island.link.AppProcess
 
 object MarqueeSpeed {
     val RANGE = 0.25f..3f
@@ -17,7 +18,7 @@ object MarqueeSpeed {
 
     fun init(context: Context) {
         if (listener != null) return
-        val prefs = context.applicationContext.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = AppProcess.preferences(context.applicationContext)
         fun read() {
             multiplier = prefs.getFloat(IslandSettings.KEY_MARQUEE_SPEED, 1f).coerceIn(RANGE)
         }

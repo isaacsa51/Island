@@ -1,5 +1,6 @@
 package com.sameerasw.island.plugins.flashlight
 
+import com.sameerasw.island.link.AppProcess
 import com.sameerasw.island.ui.components.islandAccent
 
 import com.sameerasw.island.utils.DeviceUtils
@@ -179,7 +180,7 @@ class FlashlightPlugin : BaseIslandPlugin() {
 
     private fun turnOff() {
         val id = cameraId ?: return
-        val fade = context.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE).getBoolean("flashlight_fade_enabled", false)
+        val fade = AppProcess.preferences(context).getBoolean("flashlight_fade_enabled", false)
         if (fade && FlashlightUtil.isIntensitySupported(context, id)) {
             fadeJob?.cancel()
             fadeJob = ctx?.scope?.launch { FlashlightUtil.fadeFlashlight(context, id, targetOn = false) }

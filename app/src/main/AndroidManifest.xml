@@ -44,6 +44,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:process=":app"
             android:theme="@style/Theme.Island.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -51,6 +52,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name=".link.IslandLinkProvider"
+            android:authorities="${applicationId}.link"
+            android:exported="false" />
 
         <service
             android:name=".service.IslandAccessibilityService"

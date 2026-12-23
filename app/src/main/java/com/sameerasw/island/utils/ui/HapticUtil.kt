@@ -12,8 +12,8 @@ import android.view.View
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType as ComposeHapticFeedbackType
-import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.domain.HapticFeedbackType
+import com.sameerasw.island.link.AppProcess
 
 /**
  * Centralized haptic feedback utility that can be toggled on/off app-wide.
@@ -581,7 +581,7 @@ object HapticUtil {
     }
 
     fun loadHapticMode(context: Context): AppHapticMode {
-        val prefs = context.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = AppProcess.preferences(context)
         val stored = prefs.getString("app_haptics_mode", null)
         if (stored != null) return runCatching { AppHapticMode.valueOf(stored) }.getOrDefault(AppHapticMode.ENABLED)
         return if (prefs.getBoolean("app_haptics_enabled", true)) AppHapticMode.ENABLED else AppHapticMode.DISABLED
@@ -591,7 +591,7 @@ object HapticUtil {
         context: Context,
         mode: AppHapticMode,
     ) {
-        val prefs = context.getSharedPreferences(IslandSettings.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = AppProcess.preferences(context)
         prefs.edit().putString("app_haptics_mode", mode.name).apply()
         applyMode(mode)
     }

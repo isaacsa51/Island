@@ -12,6 +12,8 @@ import android.util.Log
 import com.sameerasw.island.bridge.api.IIslandBridge
 import com.sameerasw.island.bridge.api.IIslandClient
 import com.sameerasw.island.bridge.api.IslandBridgeContract
+import com.sameerasw.island.link.AppProcess
+import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.service.IslandAccessibilityService
 import com.sameerasw.island.utils.AccessibilityAccess
 import com.sameerasw.island.utils.BluetoothBatteryUtils.BluetoothDeviceBattery
@@ -103,7 +105,16 @@ object EssentialsBridge : SystemBridge {
         SystemBridge.current = this
     }
 
+    // Essentials keeps one connection, and that is the pill's
+    fun showStatus(status: BridgeStatus) {
+        _status.value = status
+    }
+
     fun connect() {
+        if (AppProcess.isSettingsApp) {
+            IslandLink.connectEssentials()
+            return
+        }
         if (bound) return
         val host = hostPackage()
         if (host == null) {
@@ -128,7 +139,7 @@ object EssentialsBridge : SystemBridge {
 
     fun longPressSettingsIntent(): Intent? = hostIntent(IslandBridgeContract.ACTION_LONG_PRESS_SETTINGS)
 
-    fun exportConfig(): String? = call(null) { it.exportIslandConfig() }
+    fun exportConfig(): String? = if (AppProcess.isSettingsApp) IslandLink.exportEssentials() else call(null) { it.exportIslandConfig() }
 
     fun reportState(running: Boolean, dismissible: Boolean, dismissed: Boolean) {
         val next = IslandReport(running, dismissible, dismissed)

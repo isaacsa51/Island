@@ -618,8 +618,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
         if (bitmap == null) {
             try {
-                val appIconDrawable = AppIconUtil.islandAppIcon(this, sbn.packageName)
-                bitmap = AppUtil.drawableToBitmap(appIconDrawable)
+                bitmap = AppIconUtil.islandAppIconBitmap(this, sbn.packageName)
             } catch (_: Exception) {}
         }
 
@@ -1042,8 +1041,7 @@ class IslandNotificationListener : NotificationListenerService() {
 
         var appIcon: Bitmap? = null
         try {
-            val appIconDrawable = AppIconUtil.islandAppIcon(this, sbn.packageName)
-            appIcon = AppUtil.drawableToBitmap(appIconDrawable)
+            appIcon = AppIconUtil.islandAppIconBitmap(this, sbn.packageName)
         } catch (_: Exception) {}
 
         val conversationIconKey = "android.conversationIcon"
@@ -1091,37 +1089,17 @@ class IslandNotificationListener : NotificationListenerService() {
 
         var bitmap: Bitmap? = if (skipChatPicture) null else if (groupName != null) chatIcon else personAvatar
         if (bitmap == null && !skipChatPicture) {
-            try {
-                val largeIcon = notif.getLargeIcon()
-                if (largeIcon != null) {
-                    val drawable = largeIcon.loadDrawable(this)
-                    if (drawable != null) {
-                        bitmap = AppUtil.drawableToBitmap(drawable)
-                    }
-                }
-            } catch (_: Exception) {}
-        }
-
-        if (bitmap == null) {
-            try {
-                val smallIcon = notif.smallIcon
-                if (smallIcon != null) {
-                    val drawable = smallIcon.loadDrawable(this)
-                    if (drawable != null) {
-                        bitmap = AppUtil.drawableToBitmap(drawable)
-                    }
-                }
-            } catch (_: Exception) {}
-        }
-
-        if (bitmap == null) {
-            bitmap = appIcon
+            bitmap = largeIconBitmap
         }
 
         var smallIconBitmap: Bitmap? = null
         try {
             notif.smallIcon?.loadDrawable(this)?.let { smallIconBitmap = AppUtil.drawableToBitmap(it) }
         } catch (_: Exception) {}
+
+        if (bitmap == null) {
+            bitmap = smallIconBitmap ?: appIcon
+        }
 
         val themedBubble = settings.isIslandNotifThemedBubbleActive()
         val paletteSource = if (themedBubble) {

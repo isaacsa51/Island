@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import kotlin.math.roundToInt
 
@@ -27,8 +28,8 @@ internal object IslandBackdropBlurSupport {
 
     val available: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-    @Volatile
-    var layerWorked: Boolean? = null
+    val layerState = MutableStateFlow<Boolean?>(null)
+    var layerWorked: Boolean? by layerState::value
 
     val apiPresent: Boolean by lazy {
         try {

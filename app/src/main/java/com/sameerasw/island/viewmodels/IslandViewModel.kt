@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,12 +19,10 @@ import com.sameerasw.island.R
 import com.sameerasw.island.data.CalendarRepository
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.data.config.ConfigError
-import com.sameerasw.island.domain.model.ActiveNotificationAlert
 import com.sameerasw.island.domain.model.AppSelection
+import com.sameerasw.island.link.IslandLink
 import com.sameerasw.island.model.QueueOverflow
 import com.sameerasw.island.service.CameraGeometryResolver
-import com.sameerasw.island.service.IslandNotificationListener
-import com.sameerasw.island.utils.AppUtil
 import com.sameerasw.island.utils.DuoBatteryLevels
 import com.sameerasw.island.utils.IslandPermission
 import kotlinx.coroutines.Dispatchers
@@ -462,20 +459,7 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
 
     fun importJson(json: String): ConfigError? = settings.importJson(json).also { if (it == null) reload() }
 
-    fun triggerIslandPreview(context: Context) {
-        IslandNotificationListener.notifyAlertPosted(
-            ActiveNotificationAlert(
-                key = "preview_${System.currentTimeMillis()}",
-                packageName = context.packageName,
-                title = context.getString(R.string.setup_preview_title),
-                text = context.getString(R.string.setup_preview_text),
-                icon = null,
-                contentIntent = null,
-                appName = context.getString(R.string.app_name),
-                appIcon = AppUtil.getLowQualityImageBitmap(context, context.packageName).asAndroidBitmap(),
-            ),
-        )
-    }
+    fun triggerIslandPreview() = IslandLink.preview()
 
     fun refreshIslandCameraPlacement() {
         isFoldableCameraDevice.value = settings.isFoldableDevice()
