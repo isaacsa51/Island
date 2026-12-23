@@ -1,16 +1,16 @@
 package com.sameerasw.island.utils
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 
 object AccessibilityAccess {
+    // AccessibilityManager leaves out services that are still connecting, which is always the case on a cold start
     fun isGranted(context: Context): Boolean =
-        context.getSystemService(AccessibilityManager::class.java)
-            .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            .any { it.resolveInfo.serviceInfo.packageName == context.packageName }
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            .orEmpty()
+            .split(':')
+            .any { it.startsWith("${context.packageName}/") }
 
     fun openSettings(context: Context) {
         runCatching {

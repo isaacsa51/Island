@@ -298,6 +298,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_battery_android_0_24,
                         title = stringResource(R.string.island_show_battery_title),
+                        usesEssentials = true,
                         isChecked = viewModel.isIslandShowBattery.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -368,6 +369,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_volume_up_24,
                         title = stringResource(R.string.island_show_sound_mode_title),
+                        usesEssentials = true,
                         isChecked = viewModel.isIslandShowSoundMode.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -416,6 +418,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_wifi_tethering_24,
                         title = stringResource(R.string.island_show_hotspot_title),
+                        usesEssentials = true,
                         isChecked = viewModel.isIslandShowHotspot.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -453,6 +456,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_bluetooth_24,
                         title = stringResource(R.string.island_show_devices_title),
+                        usesEssentials = true,
                         isChecked = viewModel.isIslandShowDevices.value && viewModel.has(IslandPermission.BLUETOOTH),
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)

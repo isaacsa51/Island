@@ -174,6 +174,7 @@ fun IslandInteractionsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_front_hand_24,
                     title = stringResource(R.string.duo_action_long_press_title),
+                    usesEssentials = true,
                     description = if (viewModel.isIslandBriefEnabled.value) {
                         stringResource(R.string.island_brief_title)
                     } else {
@@ -206,6 +207,11 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_compare_arrows_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_title),
+                usesEssentials = when (viewModel.islandSlideMode.value) {
+                    "brightness" -> true
+                    "sound_mode" -> IslandBridgeContract.FEATURE_SOUND_MODE in bridge.features
+                    else -> false
+                },
                 description = horizontalSlideDescription(viewModel.islandSlideMode.value, viewModel.isIslandSlideTrack.value),
                 showToggle = false,
                 onClick = {

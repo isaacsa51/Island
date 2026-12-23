@@ -1358,6 +1358,7 @@ fun IslandBehaviorSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_off_24,
                     title = stringResource(R.string.island_suppress_system_heads_up_title),
+                    usesEssentials = true,
                     isChecked = viewModel.isIslandSuppressSystemHeadsUp.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -1382,6 +1383,7 @@ fun IslandBehaviorSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_visibility_off_24,
                     title = stringResource(R.string.island_dynamic_hide_status_bar_title),
+                    usesEssentials = true,
                     isChecked = viewModel.isIslandDynamicHideStatusBar.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)

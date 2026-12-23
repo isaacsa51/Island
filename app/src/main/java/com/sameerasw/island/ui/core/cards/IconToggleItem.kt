@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,8 +39,11 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.BridgeState
+import com.sameerasw.island.bridge.EssentialsBridge
 import com.sameerasw.island.ui.theme.cardListItemColors
 import com.sameerasw.island.utils.HapticUtil
 
@@ -70,6 +74,7 @@ fun IconToggleItem(
     infoWarning: Boolean = false,
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
+    usesEssentials: Boolean = false,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -194,11 +199,7 @@ fun IconToggleItem(
                     colors =
                         cardListItemColors(),
                     content = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        ItemTitle(title, usesEssentials)
                     },
                 )
             } else {
@@ -324,11 +325,7 @@ fun IconToggleItem(
                     colors =
                         cardListItemColors(),
                     content = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        ItemTitle(title, usesEssentials)
                     },
                 )
             }
@@ -369,11 +366,7 @@ fun IconToggleItem(
                 colors =
                     cardListItemColors(),
                 content = {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    ItemTitle(title, usesEssentials)
                 },
             )
         }
@@ -392,6 +385,32 @@ fun IconToggleItem(
                             },
                         ),
             )
+        }
+    }
+}
+
+@Composable
+private fun ItemTitle(title: String, usesEssentials: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (usesEssentials) {
+            val bridge by EssentialsBridge.status.collectAsState()
+            if (bridge.state == BridgeState.CONNECTED) {
+                Icon(
+                    painter = painterResource(id = R.drawable.essentials_logo_24),
+                    contentDescription = stringResource(R.string.bridge_essentials_title),
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

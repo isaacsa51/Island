@@ -122,7 +122,7 @@ fun AppSettingsContent(viewModel: IslandViewModel, onOpenPermissions: () -> Unit
     if (bridge.state != BridgeState.UNAVAILABLE) {
         SettingsGroup {
             IconToggleItem(
-                iconRes = R.drawable.rounded_link_24,
+                iconRes = R.drawable.essentials_logo_24,
                 title = stringResource(R.string.bridge_essentials_title),
                 description = stringResource(
                     if (bridge.state == BridgeState.CONNECTED) R.string.island_devices_connected else R.string.island_devices_disconnected,

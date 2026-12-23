@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.island.R
+import com.sameerasw.island.bridge.EssentialsBridge
+import com.sameerasw.island.bridge.api.IslandBridgeContract
 import com.sameerasw.island.data.IslandSettings
 import com.sameerasw.island.plugins.brief.BriefPlugin
 import com.sameerasw.island.plugins.brief.BriefSections
@@ -68,6 +71,7 @@ fun IslandBriefSettingsUI(
     val context = LocalContext.current
     val settings = remember { IslandSettings(context) }
     var carouselPrefers by remember { mutableStateOf(settings.getIslandBriefCarouselPrefers()) }
+    val bridge by EssentialsBridge.status.collectAsState()
     var shadeTheme by remember { mutableStateOf(settings.getIslandShadeTheme()) }
 
     Column(
@@ -125,6 +129,7 @@ fun IslandBriefSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_search_24,
                 title = stringResource(R.string.island_brief_app_search_title),
+                usesEssentials = IslandBridgeContract.FEATURE_BUBBLES in bridge.features,
                 isChecked = viewModel.isIslandBriefAppSearch.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -136,6 +141,7 @@ fun IslandBriefSettingsUI(
                     settingKey = IslandSettings.KEY_ISLAND_BRIEF_APP_SEARCH_BUBBLES,
                     iconRes = R.drawable.rounded_bubble_24,
                     title = stringResource(R.string.island_brief_app_search_bubbles_title),
+                    usesEssentials = IslandBridgeContract.FEATURE_BUBBLES in bridge.features,
                 )
             }
             IslandModeDropdownItem(

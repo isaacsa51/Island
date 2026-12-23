@@ -38,6 +38,7 @@ fun IslandHideIconsToggle() {
     IconToggleItem(
         iconRes = R.drawable.rounded_visibility_off_24,
         title = stringResource(R.string.island_hide_icons_title),
+        usesEssentials = true,
         isChecked = enabled,
         onCheckedChange = { checked ->
             HapticUtil.performVirtualKeyHaptic(view)

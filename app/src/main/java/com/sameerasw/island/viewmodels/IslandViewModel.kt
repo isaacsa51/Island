@@ -3,6 +3,7 @@ package com.sameerasw.island.viewmodels
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.view.WindowManager
@@ -226,9 +227,19 @@ class IslandViewModel(application: Application) : AndroidViewModel(application) 
         val isSelected: Boolean,
     )
 
+    private val enabledListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == IslandSettings.KEY_ISLAND_ENABLED) isIslandEnabled.value = settings.isIslandEnabled()
+    }
+
     init {
         reload()
         refreshPermissions()
+        settings.registerOnSharedPreferenceChangeListener(enabledListener)
+    }
+
+    override fun onCleared() {
+        settings.unregisterOnSharedPreferenceChangeListener(enabledListener)
+        super.onCleared()
     }
 
     fun has(permission: IslandPermission): Boolean = permission in grantedPermissions.value

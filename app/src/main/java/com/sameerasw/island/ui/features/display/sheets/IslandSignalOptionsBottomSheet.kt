@@ -66,6 +66,7 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_vpn_key_24,
                     title = stringResource(R.string.icon_vpn),
+                    usesEssentials = true,
                     isChecked = vpn,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)
